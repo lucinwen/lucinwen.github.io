@@ -1,0 +1,1 @@
+var e=`/assets/live2d-cover-3silsoGh.png`;export{e as t};
