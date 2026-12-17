@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>来生酒吧 · 3D 漫游</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
+<main id="world" aria-label="三维酒吧场景"></main>
+<header><div class="mark">AFTERLIFE</div><div class="sub">来生酒吧 / 3D 漫游</div></header>
+<div id="reticle" hidden>+</div>
+<section id="intro"><p class="sub">夜之城</p><h1>来生酒吧</h1><p>进入场景，自由探索吧台、廊道和入口。</p><button id="enter" disabled>加载 3D 场景…</button><p id="status" aria-live="polite"></p></section>
+<nav aria-label="漫游控制">
+<button id="first" aria-pressed="true">第一人称</button><button id="third" aria-pressed="false">第三人称</button>
+<select id="jump" aria-label="切换机位"><option>主机位</option><option>出餐口</option><option>东侧吧台</option><option>西侧廊道</option><option>售卖机</option><option>工作区</option><option>入口</option></select>
+</nav>
+<footer>WASD 移动 · 鼠标转向 · Shift 快走 · V 切换视角 · Esc 释放鼠标</footer>
+<div id="touch" hidden><button data-key="KeyW">↑</button><div><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div></div>
+<script type="module" src="./walk.js"></script></html>
+

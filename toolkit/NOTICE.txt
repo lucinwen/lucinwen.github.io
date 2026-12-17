@@ -1,0 +1,72 @@
+iconify-json-logos-1.2.21.tgz (CC0)
+ue, unity, blender, git, webgpu, vite, figma, photoshop, illustrator, aftereffects, premiere, midjourney, codex, claude, lovable, pytorch, mem0, three, webrtc, websocket, python, c, cpp, ts, js, html, css, vue, react, node, fastapi, github, playwright, ffmpeg
+
+iconify-json-simple-icons-1.2.107.tgz (CC0 1.0)
+cocos, excel, c4d, mediapipe, webgl
+
+iconify-json-devicon-1.2.92.tgz (MIT)
+sqlite, powershell
+
+lobehub-icons-static-svg-1.107.0.tgz (MIT)
+capcut, mcp, banana
+
+https://github.com/gilbarbara/logos
+https://github.com/simple-icons/simple-icons
+https://github.com/devicons/devicon
+https://github.com/lobehub/lobe-icons
+
+LibTV https://www.libtv.com/
+WorkBuddy https://www.codebuddy.cn/work/
+Brand marks are used for identification only. All trademarks belong to their respective owners.
+Axure https://www.axure.com/
+Feishu / Lark https://www.larksuite.com/
+XMind https://xmind.com/
+Live2D https://www.live2d.com/
+ComfyUI https://www.comfy.org/
+VRM https://vrm.dev/
+TouchDesigner https://derivative.ca/
+Z3, SQL and XR are interface symbols.
+
+The MIT License (MIT)
+
+Copyright (c) 2015 konpa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

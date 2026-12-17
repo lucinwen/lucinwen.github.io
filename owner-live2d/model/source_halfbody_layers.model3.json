@@ -1,0 +1,85 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "source_halfbody_layers.moc3",
+		"Textures": [
+			"source_halfbody_layers.4096/texture_00.png"
+		],
+		"Physics": "source_halfbody_layers.physics3.json",
+		"DisplayInfo": "source_halfbody_layers.cdi3.json",
+		"Expressions": [
+			{
+				"Name": "微笑",
+				"File": "source_halfbody_layers.smile.exp3.json"
+			},
+			{
+				"Name": "悲伤",
+				"File": "source_halfbody_layers.sad.exp3.json"
+			},
+			{
+				"Name": "生气",
+				"File": "source_halfbody_layers.angry.exp3.json"
+			},
+			{
+				"Name": "惊讶",
+				"File": "source_halfbody_layers.surprised.exp3.json"
+			},
+			{
+				"Name": "害羞",
+				"File": "source_halfbody_layers.shy.exp3.json"
+			},
+			{
+				"Name": "困倦",
+				"File": "source_halfbody_layers.sleepy.exp3.json"
+			},
+			{
+				"Name": "阴沉",
+				"File": "source_halfbody_layers.gloom.exp3.json"
+			}
+		],
+		"Motions": {
+			"Idle": [
+				{
+					"File": "source_halfbody_layers.idle.motion3.json"
+				}
+			],
+			"Blink": [
+				{
+					"File": "source_halfbody_layers.blink.motion3.json"
+				}
+			],
+			"Nod": [
+				{
+					"File": "source_halfbody_layers.nod.motion3.json"
+				}
+			],
+			"Shake": [
+				{
+					"File": "source_halfbody_layers.shake.motion3.json"
+				}
+			],
+			"Talk": [
+				{
+					"File": "source_halfbody_layers.talk.motion3.json"
+				}
+			]
+		}
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen",
+				"ParamEyeROpen"
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": [
+				"ParamMouthOpenY"
+			]
+		}
+	]
+}
