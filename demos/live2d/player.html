@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Live2D 交互演示</title>
+  <style>
+:root{
+    --bg:#0b0c11; --card:#161822; --line:#262a38; --line2:#323748;
+    --txt:#e8eaf2; --dim:#98a0b4; --dim2:#666d80;
+    --accent:#5da8f0; --accent2:#8f7ff0;
+    --warn:#e3b571; --bad:#e5706e; --good:#6cca9b;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased}
+.player{
+    position:relative;margin:36px 0 0;border:1px solid var(--line2);border-radius:16px;
+    overflow:hidden;background:linear-gradient(160deg,#1a1d2b,#0e1018)
+  }
+  .player-inner{
+    position:relative;height:min(76vh,660px);min-height:460px;
+    display:flex;align-items:center;justify-content:center
+  }
+  #demo-host{position:absolute;inset:0}
+  #demo-host canvas{display:block;width:100%;height:100%}
+
+  .pl-cover{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;z-index:3;
+    background:radial-gradient(700px 380px at 50% 40%,rgba(93,168,240,.14),transparent 70%),
+               linear-gradient(180deg,#151824,#0e1018);
+    transition:opacity .35s, visibility .35s
+  }
+  .pl-cover.hide{opacity:0;visibility:hidden}
+  .pl-cover::before{
+    content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+    background-image:
+      linear-gradient(rgba(93,168,240,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(93,168,240,.055) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 50%, #000 10%, transparent 72%)
+  }
+  .pl-cover .cta{
+    display:inline-flex;align-items:center;gap:11px;
+    padding:15px 32px;border-radius:999px;border:none;cursor:pointer;
+    background:linear-gradient(100deg,var(--accent),var(--accent2));
+    color:#08111c;font-size:16.5px;font-weight:700;letter-spacing:.01em;
+    font-family:inherit;box-shadow:0 12px 40px rgba(93,168,240,.3);transition:.18s
+  }
+  .pl-cover .cta:hover{transform:translateY(-2px);box-shadow:0 16px 48px rgba(93,168,240,.42)}
+  .pl-cover .cta:disabled{opacity:.7;cursor:wait;transform:none}
+  .pl-cover .hint{font-size:13px;color:var(--dim2)}
+  .pl-cover .ttl{font-size:13px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+
+  .pl-bar{
+    position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    padding:13px 16px;border-top:1px solid var(--line);background:rgba(14,16,24,.92);
+    backdrop-filter:blur(8px)
+  }
+  .pl-group{display:flex;align-items:center;gap:6px}
+  .pl-group + .pl-group{margin-left:8px;padding-left:14px;border-left:1px solid var(--line)}
+  .pl-lbl{font-size:11px;color:var(--dim2);margin-right:2px;letter-spacing:.06em}
+  .pl-btn{
+    font-family:inherit;font-size:12.5px;padding:6px 12px;border-radius:7px;cursor:pointer;
+    background:#1b1e2b;border:1px solid var(--line2);color:#c3cad8;transition:.14s
+  }
+  .pl-btn:hover{background:#242838;color:#fff;border-color:#3d4459}
+  .pl-btn.on{background:rgba(93,168,240,.16);border-color:rgba(93,168,240,.5);color:#a9d1f5}
+  .pl-slider{display:flex;align-items:center;gap:7px}
+  .pl-slider input[type=range]{width:74px;accent-color:var(--accent)}
+  .pl-slider .v{font-family:var(--mono);font-size:11.5px;color:var(--dim);min-width:26px;text-align:right}
+  .pl-status{
+    margin-left:auto;display:flex;align-items:center;gap:7px;
+    font-size:11.5px;color:var(--dim2)
+  }
+  .pl-status .dot{width:6px;height:6px;border-radius:50%;background:var(--dim2)}
+  .pl-status .dot.ok{background:var(--good);box-shadow:0 0 8px rgba(108,202,155,.7)}
+  .pl-status .dot.err{background:var(--bad)}
+  .pl-fallback{
+    position:absolute;inset:0;z-index:2;display:none;
+    align-items:center;justify-content:center;padding:30px;text-align:center;
+    color:var(--dim);font-size:14px
+  }
+  @media(max-width:760px){
+    .player-inner{height:min(62vh,480px);min-height:380px}
+    .pl-bar{padding:10px 10px;gap:6px;flex-wrap:nowrap;overflow-x:auto;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .pl-bar::-webkit-scrollbar{display:none}
+    .pl-btn{font-size:11.5px;padding:5px 8px;white-space:nowrap;flex:0 0 auto}
+    .pl-lbl{display:none}
+    .pl-slider input[type=range]{width:52px}
+    .pl-group{gap:5px;flex:0 0 auto}
+    .pl-group + .pl-group{margin-left:4px;padding-left:8px}
+    .pl-status{display:none}
+    .pl-slider .v{display:none}
+  }
+
+  .player-only .player {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .player-only .player-inner {
+    height: clamp(15rem, 57vh, 34rem);
+    min-height: 0;
+  }
+  .player-only .pl-cover {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1.1rem;
+    text-align: center;
+  }
+  .pl-reference {
+    width: 100%;
+    height: min(48vh, 29rem);
+    object-fit: contain;
+  }
+  .pl-start {
+    display: grid;
+    justify-items: center;
+    gap: .7rem;
+  }
+  .player-only .pl-bar {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .player-only .pl-group {
+    flex-wrap: wrap;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .player-only .pl-btn {
+    min-height: 2.3rem;
+  }
+  .player-only .pl-lbl {
+    display: inline;
+    color: #aeb6c8;
+  }
+  .player-only .pl-status {
+    display: flex;
+    color: #aeb6c8;
+  }
+  @media (max-width: 540px) {
+    .player-only .pl-cover {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+      padding: .8rem;
+    }
+    .pl-reference { height: 100%; }
+    .pl-start {
+      gap: .35rem;
+    }
+  }
+  @media (max-width: 760px) {
+    .player-only .pl-group + .pl-group {
+      margin-left: 0;
+      padding-left: 0;
+      border-left: 0;
+    }
+    .player-only .pl-group {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .pl-cover, .pl-cover .cta, .pl-btn { transition: none; }
+  }
+  </style>
+  <link rel="icon" type="image/png" href="/brand/favicon.png">
+</head>
+<body class="player-only">
+  <main aria-label="Live2D 角色播放器">
+    <div class="player">
+      <div class="player-inner">
+        <div id="demo-host"></div>
+        <div class="pl-fallback" id="demo-fallback">
+          <div>
+            <strong>这个模型加载失败</strong><br>
+            可能是浏览器不支持 WebGL2，或文件未被正确提供。<br>
+            返回作品案例可查看演示录屏。
+          </div>
+        </div>
+        <div class="pl-cover" id="demo-cover">
+          <img class="pl-reference" src="/owner-live2d/images/01-source.png" alt="用于制作模型的半身角色原画">
+          <div class="pl-start">
+            <div class="ttl">AI Live2D 半身角色</div>
+            <button class="cta" id="demo-start" type="button">载入并驱动</button>
+            <div class="hint" id="demo-hint">表情 · 动作 · 转头 · 嘴部开合</div>
+          </div>
+        </div>
+      </div>
+      <div class="pl-bar" id="demo-bar" inert style="opacity:.45;pointer-events:none">
+        <div class="pl-group">
+          <span class="pl-lbl">表情</span>
+          <button class="pl-btn" data-expr="微笑">微笑</button>
+          <button class="pl-btn" data-expr="悲伤">悲伤</button>
+          <button class="pl-btn" data-expr="生气">生气</button>
+          <button class="pl-btn" data-expr="惊讶">惊讶</button>
+          <button class="pl-btn" data-expr="害羞">害羞</button>
+          <button class="pl-btn" data-expr="困倦">困倦</button>
+          <button class="pl-btn" data-expr="阴沉">阴沉</button>
+          <button class="pl-btn" data-expr="">重置</button>
+        </div>
+        <div class="pl-group">
+          <span class="pl-lbl">动作</span>
+          <button class="pl-btn" data-motion="Idle">待机</button>
+          <button class="pl-btn" data-motion="Nod">点头</button>
+          <button class="pl-btn" data-motion="Shake">摇头</button>
+          <button class="pl-btn" data-motion="Blink">眨眼</button>
+          <button class="pl-btn" data-motion="Talk">说话</button>
+        </div>
+        <div class="pl-group">
+          <div class="pl-slider"><span class="pl-lbl">转头</span><input type="range" id="dm-x" aria-label="转头角度" min="-30" max="30" value="0"><span class="v" id="dv-x">0</span></div>
+          <div class="pl-slider"><span class="pl-lbl">嘴</span><input type="range" id="dm-mouth" aria-label="嘴部开合" min="0" max="100" value="0"><span class="v" id="dv-mouth">0</span></div>
+          <button class="pl-btn on" id="dm-follow">跟随鼠标</button>
+        </div>
+        <div class="pl-status" role="status"><span class="dot" id="demo-dot"></span><span id="demo-status">未加载</span></div>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="./player.js"></script>
+</body>
+</html>

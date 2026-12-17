@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D AI 人物工作流 · Live2D 制作、试玩与实录</title>
+<style>
+  :root{
+    --bg:#0b0c11; --card:#161822; --line:#262a38; --line2:#323748;
+    --txt:#e8eaf2; --dim:#98a0b4; --dim2:#666d80;
+    --accent:#5da8f0; --accent2:#8f7ff0;
+    --warn:#e3b571; --bad:#e5706e; --good:#6cca9b;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:44px}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+  .case-return{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  .case-return a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.9rem}
+
+  /* HERO */
+  header{position:relative;padding:84px 0 0;overflow:hidden;
+    background:
+      radial-gradient(1000px 520px at 12% -12%, rgba(93,168,240,.16), transparent 68%),
+      radial-gradient(800px 420px at 88% 0%, rgba(143,127,240,.12), transparent 66%)}
+  .kicker{font-size:12.5px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:20px}
+  h1{font-size:clamp(32px,4.6vw,52px);line-height:1.18;margin:0 0 20px;font-weight:800;letter-spacing:-.03em}
+  h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:17.5px;color:var(--dim);max-width:680px;margin:0 0 36px;line-height:1.8}
+  .hero-links{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 30px}
+  .hero-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line2);
+    border-radius:8px;background:var(--card);color:var(--txt);text-decoration:none;font-size:14px}
+  .hero-links a:first-child{background:var(--accent);border-color:var(--accent);color:#0b0e16;font-weight:650}
+  .hero-links a:hover{border-color:var(--accent)}
+  .hero-links a:focus-visible,.case-return a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media(max-width:720px){
+    header{padding-top:42px}
+    .hero-links{gap:8px}
+    .hero-links a{padding-inline:12px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  /* IO 对照 */
+  .io{display:grid;grid-template-columns:auto 1fr;gap:0;align-items:stretch}
+  .io-left{display:grid;grid-template-columns:minmax(0,330px) 74px;align-items:center;gap:0}
+  .io-side{position:relative}
+  .io-side img{width:100%;display:block;border-radius:12px;border:1px solid var(--line2);background:#f2f0f4}
+  .io-tag{position:absolute;top:11px;left:11px;font-size:11px;letter-spacing:.1em;
+    padding:4px 10px;border-radius:999px;background:rgba(10,11,16,.8);
+    border:1px solid var(--line2);color:var(--dim);backdrop-filter:blur(6px)}
+  .io-mid{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--dim2)}
+  .io-mid .arw{font-size:24px;color:var(--accent);line-height:1}
+  .io-mid .lbl{font-size:10.5px;letter-spacing:.08em;text-align:center;line-height:1.5}
+  .io-right{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;width:100%;max-width:520px;margin-left:auto}
+  .cell{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:#0f1016}
+  .cell img{width:100%;display:block}
+  .cell .cap{position:absolute;bottom:0;left:0;right:0;font-size:11px;padding:5px 9px;
+    background:linear-gradient(transparent,rgba(8,9,13,.94));color:#c9d0dd;letter-spacing:.04em}
+  @media(max-width:840px){
+    .io{grid-template-columns:1fr;gap:20px}
+    .io-left{grid-template-columns:1fr;gap:10px;justify-items:center}
+    .io-mid{flex-direction:row;justify-content:center;gap:10px;padding:4px 0}
+    .io-mid .arw{transform:rotate(90deg)}
+    .io-right{max-width:none;margin:0}
+  }
+
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:42px 0 0}
+  .stat{background:var(--card);padding:22px 20px}
+  .stat .v{font-size:27px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.2}
+  .stat .v span{font-size:13px;color:var(--dim);font-weight:400;margin-left:3px}
+  .stat .k{font-size:12.5px;color:var(--dim2);margin-top:6px}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  /* 章节 */
+  section{padding:76px 0;border-top:1px solid var(--line)}
+  .step-no{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);
+    font-size:12px;letter-spacing:.12em;color:var(--accent);margin-bottom:14px}
+  .step-no::before{content:"";width:22px;height:1px;background:var(--accent);opacity:.6}
+  h2{font-size:clamp(24px,3vw,32px);margin:0 0 10px;letter-spacing:-.02em;line-height:1.32}
+  .sub{color:var(--dim);font-size:15.5px;margin:0 0 32px;max-width:700px}
+  h3{font-size:18px;margin:40px 0 12px;color:#e2e6f0}
+  h3::before{content:"";display:inline-block;width:3px;height:15px;background:var(--accent);
+    margin-right:10px;vertical-align:-2px;border-radius:2px}
+  p{margin:0 0 16px;color:#c6ccda}
+  strong{color:#fff;font-weight:600}
+  code{font-family:var(--mono);font-size:.87em;background:#21252f;padding:2px 6px;border-radius:4px;color:#a6cdf2}
+  ul,ol{margin:0 0 18px;padding-left:22px;color:#c6ccda}
+  li{margin-bottom:9px}
+
+  /* 流程图 */
+  .pipeline{display:flex;align-items:stretch;margin:34px 0 14px;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pnode{flex:1;padding:20px 12px;text-align:center;border-right:1px solid var(--line);position:relative}
+  .pnode:last-child{border-right:none}
+  .pnode .idx{font-family:var(--mono);font-size:10.5px;color:var(--dim2);letter-spacing:.1em}
+  .pnode .nm{font-size:13.5px;color:#e4e8f2;margin-top:6px;font-weight:600;line-height:1.4}
+  .pnode .tool{font-size:11px;color:var(--dim2);margin-top:5px;line-height:1.45}
+  .pnode.bad{background:rgba(229,112,110,.07)}
+  .pnode.bad .nm{color:#f0b0ae}
+  @media(max-width:860px){
+    .pipeline{flex-direction:column}
+    .pnode{border-right:none;border-bottom:1px solid var(--line);
+      display:grid;grid-template-columns:36px 1fr;gap:0 10px;align-items:center;
+      text-align:left;padding:14px 18px}
+    .pnode .idx{grid-row:1}
+    .pnode .nm{margin-top:0}
+    .pnode .tool{grid-column:2}
+  }
+
+  figure{margin:28px 0 34px}
+  figure img{width:100%;display:block;border-radius:12px;border:1px solid var(--line2);background:#08090d}
+  figcaption{font-size:13px;color:var(--dim2);margin-top:12px;line-height:1.65}
+  figcaption b{color:var(--dim);font-weight:500}
+  .result-media{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+  .result-media figure{margin:0}
+  .result-media video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;
+    border:1px solid var(--line2);border-radius:12px;background:#08090d}
+  .result-media img{aspect-ratio:16/9;object-fit:contain}
+  .result-media figcaption{color:var(--dim)}
+  .result-media figcaption strong{display:block;margin-bottom:4px;font-size:14px}
+  @media(max-width:720px){.result-media{grid-template-columns:1fr}}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0}
+  .compare figure{margin:0}
+  .compare figure img{aspect-ratio:1/1;object-fit:contain;background:#0c0d13}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;margin-bottom:8px;letter-spacing:.06em}
+  .badge.no{background:rgba(229,112,110,.13);color:#f0a9a7;border:1px solid rgba(229,112,110,.3)}
+  .badge.yes{background:rgba(108,202,155,.12);color:#8fd9b4;border:1px solid rgba(108,202,155,.3)}
+  @media(max-width:720px){.compare{grid-template-columns:1fr}}
+
+  .note,.warn,.ok{padding:17px 21px;border-radius:10px;margin:24px 0;font-size:15px;border-left:3px solid}
+  .note{background:rgba(93,168,240,.07);border-color:var(--accent);color:#c3d6ea}
+  .warn{background:rgba(227,181,113,.07);border-color:var(--warn);color:#e3d4bc}
+  .ok{background:rgba(108,202,155,.07);border-color:var(--good);color:#c2e2d3}
+  .note b,.warn b,.ok b{color:#fff}
+
+  .tw{overflow-x:auto;margin:24px 0}
+  table{border-collapse:collapse;width:100%;font-size:14.5px}
+  th,td{padding:11px 15px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:500;font-size:12.5px;letter-spacing:.05em;background:var(--card)}
+  td{color:#c6ccda}
+  td:first-child{color:#fff;font-weight:500;white-space:nowrap}
+
+  pre{background:#07080c;border:1px solid var(--line);border-radius:10px;
+    padding:18px 20px;overflow-x:auto;font-family:var(--mono);
+    font-size:12.8px;line-height:1.7;color:#b4bccc;margin:20px 0}
+  pre .c{color:#565e6e}
+
+  .chain{margin:30px 0;border-left:2px dashed var(--line2);padding-left:0}
+  .chain-item{position:relative;padding:0 0 26px 34px}
+  .chain-item::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;
+    border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+  .chain-item.fail::before{border-color:var(--bad)}
+  .chain-item.okk::before{border-color:var(--good)}
+  .chain-item .t{font-size:14.5px;color:#e6e9f2;font-weight:600;margin-bottom:4px}
+  .chain-item .d{font-size:14px;color:var(--dim);line-height:1.7}
+
+  .honest{margin-top:20px;padding:28px;border-radius:14px;background:#12141c;border:1px dashed #363c4d}
+  .honest h3{margin-top:0}
+  .honest h3::before{display:none}
+  .honest ul{font-size:15px;margin-bottom:0}
+
+
+  /* ---------- 交互播放器（首屏） ---------- */
+  .player{
+    position:relative;margin:36px 0 0;border:1px solid var(--line2);border-radius:16px;
+    overflow:hidden;background:linear-gradient(160deg,#1a1d2b,#0e1018)
+  }
+  .player-inner{
+    position:relative;height:min(76vh,660px);min-height:460px;
+    display:flex;align-items:center;justify-content:center
+  }
+  #demo-host{position:absolute;inset:0}
+  #demo-host canvas{display:block;width:100%;height:100%}
+
+  .pl-cover{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;z-index:3;
+    background:radial-gradient(700px 380px at 50% 40%,rgba(93,168,240,.14),transparent 70%),
+               linear-gradient(180deg,#151824,#0e1018);
+    transition:opacity .35s, visibility .35s
+  }
+  .pl-cover.hide{opacity:0;visibility:hidden}
+  .pl-cover::before{
+    content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+    background-image:
+      linear-gradient(rgba(93,168,240,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(93,168,240,.055) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 50%, #000 10%, transparent 72%)
+  }
+  .pl-cover .cta{
+    display:inline-flex;align-items:center;gap:11px;
+    padding:15px 32px;border-radius:999px;border:none;cursor:pointer;
+    background:linear-gradient(100deg,var(--accent),var(--accent2));
+    color:#08111c;font-size:16.5px;font-weight:700;letter-spacing:.01em;
+    font-family:inherit;box-shadow:0 12px 40px rgba(93,168,240,.3);transition:.18s
+  }
+  .pl-cover .cta:hover{transform:translateY(-2px);box-shadow:0 16px 48px rgba(93,168,240,.42)}
+  .pl-cover .cta:disabled{opacity:.7;cursor:wait;transform:none}
+  .pl-cover .hint{font-size:13px;color:var(--dim2)}
+  .pl-cover .ttl{font-size:13px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+
+  .pl-bar{
+    position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    padding:13px 16px;border-top:1px solid var(--line);background:rgba(14,16,24,.92);
+    backdrop-filter:blur(8px)
+  }
+  .pl-group{display:flex;align-items:center;gap:6px}
+  .pl-group + .pl-group{margin-left:8px;padding-left:14px;border-left:1px solid var(--line)}
+  .pl-lbl{font-size:11px;color:var(--dim2);margin-right:2px;letter-spacing:.06em}
+  .pl-btn{
+    font-family:inherit;font-size:12.5px;padding:6px 12px;border-radius:7px;cursor:pointer;
+    background:#1b1e2b;border:1px solid var(--line2);color:#c3cad8;transition:.14s
+  }
+  .pl-btn:hover{background:#242838;color:#fff;border-color:#3d4459}
+  .pl-btn.on{background:rgba(93,168,240,.16);border-color:rgba(93,168,240,.5);color:#a9d1f5}
+  .pl-slider{display:flex;align-items:center;gap:7px}
+  .pl-slider input[type=range]{width:74px;accent-color:var(--accent)}
+  .pl-slider .v{font-family:var(--mono);font-size:11.5px;color:var(--dim);min-width:26px;text-align:right}
+  .pl-status{
+    margin-left:auto;display:flex;align-items:center;gap:7px;
+    font-size:11.5px;color:var(--dim2)
+  }
+  .pl-status .dot{width:6px;height:6px;border-radius:50%;background:var(--dim2)}
+  .pl-status .dot.ok{background:var(--good);box-shadow:0 0 8px rgba(108,202,155,.7)}
+  .pl-status .dot.err{background:var(--bad)}
+  .pl-fallback{
+    position:absolute;inset:0;z-index:2;display:none;
+    align-items:center;justify-content:center;padding:30px;text-align:center;
+    color:var(--dim);font-size:14px
+  }
+  @media(max-width:760px){
+    .player-inner{height:min(62vh,480px);min-height:380px}
+    .pl-bar{padding:10px 10px;gap:6px;flex-wrap:nowrap;overflow-x:auto;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .pl-bar::-webkit-scrollbar{display:none}
+    .pl-btn{font-size:11.5px;padding:5px 8px;white-space:nowrap;flex:0 0 auto}
+    .pl-lbl{display:none}
+    .pl-slider input[type=range]{width:52px}
+    .pl-group{gap:5px;flex:0 0 auto}
+    .pl-group + .pl-group{margin-left:4px;padding-left:8px}
+    .pl-status{display:none}
+    .pl-slider .v{display:none}
+  }
+
+  /* ---------- 过程画廊 ---------- */
+  .gallery{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    gap:12px;margin:30px 0 0;padding:0;list-style:none
+  }
+  .gallery li{margin:0}
+  .gallery a{
+    display:block;border:1px solid var(--line);border-radius:11px;overflow:hidden;
+    background:var(--card);text-decoration:none;transition:.16s
+  }
+  .gallery a:hover{border-color:var(--line2);transform:translateY(-2px)}
+  .gallery img{width:100%;display:block;aspect-ratio:6/5;object-fit:cover}
+  .gallery .cap{padding:10px 12px;display:flex;gap:8px;align-items:baseline}
+  .gallery .cap .n{font-family:var(--mono);font-size:10.5px;color:var(--accent)}
+  .gallery .cap .t{font-size:12.5px;color:#c3cad8;line-height:1.4}
+
+  .stage-note{
+    display:flex;gap:14px;align-items:flex-start;margin:18px 0 0;padding:15px 18px;
+    border-radius:10px;background:rgba(93,168,240,.06);border:1px solid rgba(93,168,240,.18);
+    font-size:13.5px;color:#b9c8dc
+  }
+  .stage-note b{color:#fff}
+
+  footer{padding:64px 0 100px;color:var(--dim2);font-size:14px;border-top:1px solid var(--line)}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  .toc{display:grid;grid-template-columns:repeat(2,1fr);gap:0 26px;margin:40px 0 0;padding:0;list-style:none}
+  .toc li{margin:0}
+  .toc a{display:flex;gap:12px;align-items:baseline;padding:9px 0;color:var(--dim);
+    text-decoration:none;font-size:14.5px;border-bottom:1px solid transparent;transition:.15s}
+  .toc a:hover{color:#fff;border-bottom-color:var(--line2)}
+  .toc .n{font-family:var(--mono);font-size:11.5px;color:var(--dim2);min-width:44px}
+  @media(max-width:720px){.toc{grid-template-columns:1fr}}
+</style>
+<link rel="icon" type="image/png" href="/brand/favicon.png">
+</head>
+<body>
+
+<nav class="case-return" aria-label="作品集导航">
+  <div class="wrap"><a href="../../#/works">← 返回作品墙</a></div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Live2D · 制作记录</div>
+    <h1>2D AI 人物工作流</h1>
+    <p class="lead">从一张半身立绘制作可交互的 Live2D 角色。在线样本支持 7 种表情和 5 个预设动作，制作记录包含 21 层拆分与嘴部贴图修复。同页收录四个角色的 VTube Studio 实录。</p>
+    <nav class="hero-links" aria-label="项目内容">
+      <a href="#web-player">网页试玩</a>
+      <a href="#results">VTube Studio 实录</a>
+      <a href="#s0">制作过程</a>
+    </nav>
+
+    <div class="io">
+      <div class="io-left">
+        <div class="io-side">
+          <img src="/owner-live2d/images/01-source.png" alt="输入立绘">
+          <div class="io-tag">输入 · 静态立绘</div>
+        </div>
+        <div class="io-mid">
+          <div class="arw">→</div>
+          <div class="lbl">AI 分层<br>+ 建模</div>
+        </div>
+      </div>
+      <div class="io-right">
+        <div class="cell"><img src="/owner-live2d/images/io-closed.png" alt="默认"><div class="cap">默认 · 闭嘴</div></div>
+        <div class="cell"><img src="/owner-live2d/images/io-open.png" alt="张嘴"><div class="cap">张嘴 · 差分贴图</div></div>
+        <div class="cell"><img src="/owner-live2d/images/io-surprised.png" alt="惊讶"><div class="cap">惊讶 · 表情驱动</div></div>
+        <div class="cell"><img src="/owner-live2d/images/io-talk.png" alt="说话"><div class="cap">说话 · 节奏切换</div></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="v">21<span>层</span></div><div class="k">AI 分层产出部件</div></div>
+      <div class="stat"><div class="v">7<span>表情</span></div><div class="k">exp3 · 含惊讶/害羞</div></div>
+      <div class="stat"><div class="v">5<span>动作</span></div><div class="k">motion3 · 含眨眼</div></div>
+      <div class="stat"><div class="v">113<span>分钟</span></div><div class="k">端到端耗时</div></div>
+      <div class="stat"><div class="v">6<span>轮</span></div><div class="k">嘴部返工</div></div>
+    </div>
+
+
+    <div id="web-player" class="player">
+      <div class="player-inner">
+        <div id="demo-host"></div>
+        <div class="pl-fallback" id="demo-fallback">
+          <div>
+            <strong>这个模型加载失败</strong><br>
+            可能是浏览器不支持 WebGL2，或文件未被正确提供。<br>
+            下面的过程截图可以替代观看。
+          </div>
+        </div>
+        <div class="pl-cover" id="demo-cover">
+          <div class="ttl">这台模型 · 现在就动</div>
+          <button class="cta" id="demo-start" type="button">▶ &nbsp;载入并驱动这个角色</button>
+          <div class="hint" id="demo-hint">7 表情 · 5 动作 · 鼠标跟随 · 说话会张嘴</div>
+        </div>
+      </div>
+      <div class="pl-bar" id="demo-bar" inert style="opacity:.45;pointer-events:none">
+        <div class="pl-group">
+          <span class="pl-lbl">表情</span>
+          <button class="pl-btn" data-expr="微笑">微笑</button>
+          <button class="pl-btn" data-expr="悲伤">悲伤</button>
+          <button class="pl-btn" data-expr="生气">生气</button>
+          <button class="pl-btn" data-expr="惊讶">惊讶</button>
+          <button class="pl-btn" data-expr="害羞">害羞</button>
+          <button class="pl-btn" data-expr="困倦">困倦</button>
+          <button class="pl-btn" data-expr="阴沉">阴沉</button>
+          <button class="pl-btn" data-expr="">重置</button>
+        </div>
+        <div class="pl-group">
+          <span class="pl-lbl">动作</span>
+          <button class="pl-btn" data-motion="Idle">待机</button>
+          <button class="pl-btn" data-motion="Nod">点头</button>
+          <button class="pl-btn" data-motion="Shake">摇头</button>
+          <button class="pl-btn" data-motion="Blink">眨眼</button>
+          <button class="pl-btn" data-motion="Talk">说话</button>
+        </div>
+        <div class="pl-group">
+          <div class="pl-slider"><span class="pl-lbl">转头</span><input type="range" id="dm-x" aria-label="转头角度" min="-30" max="30" value="0"><span class="v" id="dv-x">0</span></div>
+          <div class="pl-slider"><span class="pl-lbl">嘴</span><input type="range" id="dm-mouth" aria-label="嘴部开合" min="0" max="100" value="0"><span class="v" id="dv-mouth">0</span></div>
+          <button class="pl-btn on" id="dm-follow">跟随鼠标</button>
+        </div>
+        <div class="pl-status" role="status"><span class="dot" id="demo-dot"></span><span id="demo-status">未加载</span></div>
+      </div>
+    </div>
+
+    <div class="stage-note">
+      <span style="color:var(--accent);font-size:15px">◈</span>
+      <div>
+        <b>当前播放器运行的是 21 层线上样本。</b>
+        PSD2Live 从拆分后的 PSD 生成模型和预设。后来补做的张嘴贴图用预设节奏切换，精度受限于 35×18 像素的 UV 岛。
+      </div>
+    </div>
+
+    <h3 style="margin-top:52px">过程长什么样</h3>
+    <p style="color:var(--dim);font-size:14.5px;margin-bottom:0">下面 12 张是流程里的真实截图与中间产物，点开看大图。每一张对应正文里的一个步骤。</p>
+    <ul class="gallery">
+      <li><a href="/owner-live2d/images/02-psd-flat.png"><img src="/owner-live2d/images/02-psd-flat.jpg" alt=""><span class="cap"><span class="n">02</span><span class="t">AI 分层：21 层叠回原图</span></span></a></li>
+      <li><a href="/owner-live2d/images/04-layers-grid.png"><img src="/owner-live2d/images/04-layers-grid.jpg" alt=""><span class="cap"><span class="n">02</span><span class="t">逐层导出，部件齐全</span></span></a></li>
+      <li><a href="/owner-live2d/images/03-face-closeup.png"><img src="/owner-live2d/images/03-face-closeup.jpg" alt=""><span class="cap"><span class="n">03</span><span class="t">脸部特写：唇色与皮肤锚点</span></span></a></li>
+      <li><a href="/owner-live2d/images/05-texture-atlas.png"><img src="/owner-live2d/images/05-texture-atlas.jpg" alt=""><span class="cap"><span class="n">06</span><span class="t">4096 贴图，部件挤在顶部</span></span></a></li>
+      <li><a href="/owner-live2d/images/06-uv-island-mouth.png"><img src="/owner-live2d/images/06-uv-island-mouth.jpg" alt=""><span class="cap"><span class="n">06</span><span class="t">嘴的 UV 岛只有 35×18</span></span></a></li>
+      <li><a href="/owner-live2d/images/07-mouth-position.png"><img src="/owner-live2d/images/07-mouth-position.jpg" alt=""><span class="cap"><span class="n">06</span><span class="t">嘴在脸上的位置</span></span></a></li>
+      <li><a href="/owner-live2d/images/08-old-program-mouth.png"><img src="/owner-live2d/images/08-old-program-mouth.jpg" alt=""><span class="cap"><span class="n">06</span><span class="t">程序画的第一版（失败）</span></span></a></li>
+      <li><a href="/owner-live2d/images/09-gpt-generated-mouth.png"><img src="/owner-live2d/images/09-gpt-generated-mouth.jpg" alt=""><span class="cap"><span class="n">07</span><span class="t">外部生图的最终版</span></span></a></li>
+      <li><a href="/owner-live2d/images/10-prompt-card.png"><img src="/owner-live2d/images/10-prompt-card.jpg" alt=""><span class="cap"><span class="n">07</span><span class="t">交给生图模型的 8 条约束</span></span></a></li>
+      <li><a href="/owner-live2d/images/11-vaxis-probe.png"><img src="/owner-live2d/images/11-vaxis-probe.jpg" alt=""><span class="cap"><span class="n">08</span><span class="t">v 轴探针实验</span></span></a></li>
+      <li><a href="/owner-live2d/images/12-seam-artifact.png"><img src="/owner-live2d/images/12-seam-artifact.jpg" alt=""><span class="cap"><span class="n">10</span><span class="t">装配留下的接缝</span></span></a></li>
+      <li><a href="/owner-live2d/images/13-qa-4states.png"><img src="/owner-live2d/images/13-qa-4states.jpg" alt=""><span class="cap"><span class="n">09</span><span class="t">四态验收截图</span></span></a></li>
+    </ul>
+
+    <ul class="toc">
+      <li><a href="#s0"><span class="n">00</span>工具链与时间账</a></li>
+      <li><a href="#s1"><span class="n">01</span>输入：一张半身立绘</a></li>
+      <li><a href="#s2"><span class="n">02</span>AI 分层：切成 21 个部件</a></li>
+      <li><a href="#s3"><span class="n">03</span>PSD → moc3</a></li>
+      <li><a href="#s4"><span class="n">04</span>网页搭建</a></li>
+      <li><a href="#s5"><span class="n">05</span>嘴不见了</a></li>
+      <li><a href="#s6"><span class="n">06</span>补张嘴素材</a></li>
+      <li><a href="#s7"><span class="n">07</span>外包给生图模型</a></li>
+      <li><a href="#s8"><span class="n">08</span>v 轴静默失败</a></li>
+      <li><a href="#s9"><span class="n">09</span>四态验收</a></li>
+      <li><a href="#s10"><span class="n">10</span>还没解决的</a></li>
+      <li><a href="#retro"><span class="n">—</span>如果重来一次</a></li>
+    </ul>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">VTube Studio 实录与拆层验收</h2>
+    <p class="sub">四个半身角色在 VTube Studio 中检查眨眼、转头和发饰动态。其中一个测试角色保留 27 层拆分、原画与合成结果，可对照部件遮挡和绘制顺序。</p>
+    <div class="result-media">
+      <figure>
+        <video controls playsinline preload="none" src="/owner-live2d/portfolio/vts-reel.mp4"
+          poster="/owner-live2d/portfolio/vts-poster.webp" aria-label="VTube Studio 四角色运行实录"></video>
+        <figcaption><strong>VTube Studio 四角色运行实录</strong>可回看角色的眨眼、转头和发饰动态。</figcaption>
+      </figure>
+      <figure>
+        <img src="/owner-live2d/portfolio/vts-decomposition.webp" alt="测试角色的原始立绘、27 层拆分和静态合成对照" loading="lazy" decoding="async">
+        <figcaption><strong>27 层测试角色</strong>原画、拆分图层和静态合成来自同一个测试样本。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="s0">
+    <div class="step-no">STEP 00</div>
+    <h2>工具链与时间账</h2>
+    <p class="sub">先把地基说清楚。下面每个数字都建立在这套配置上。</p>
+
+    <div class="pipeline">
+      <div class="pnode"><div class="idx">01</div><div class="nm">立绘</div><div class="tool">PNG<br>1122×1402</div></div>
+      <div class="pnode"><div class="idx">02</div><div class="nm">AI 分层</div><div class="tool">See-through<br>blockswap</div></div>
+      <div class="pnode"><div class="idx">03</div><div class="nm">深度估计</div><div class="tool">Marigold<br>2.43 GB 权重</div></div>
+      <div class="pnode"><div class="idx">04</div><div class="nm">PSD 组装</div><div class="tool">layerkit</div></div>
+      <div class="pnode"><div class="idx">05</div><div class="nm">建模</div><div class="tool">PSD2Live 3.7<br>Cubism 5</div></div>
+      <div class="pnode bad"><div class="idx">06</div><div class="nm">运行时修补</div><div class="tool">嘴部差分<br>本篇重点</div></div>
+      <div class="pnode"><div class="idx">07</div><div class="nm">网页</div><div class="tool">PixiJS<br>live2d-display</div></div>
+    </div>
+
+    <div class="tw">
+      <table>
+        <tr><th>环节</th><th>工具</th><th>关键配置</th></tr>
+        <tr><td>AI 分层</td><td>See-through / layerkit</td><td>blockswap · 1024 分辨率 · local 后端</td></tr>
+        <tr><td>深度估计</td><td>Marigold</td><td>unet 权重 2.43 GB</td></tr>
+        <tr><td>建模</td><td>PSD2Live 3.7.0</td><td>Cubism 5 · atlas 4096 · meshSpacing 64</td></tr>
+        <tr><td>渲染</td><td>PixiJS 6.5.10 + pixi-live2d-display 0.4.0</td><td>Cubism Core 5.0.0</td></tr>
+        <tr><td>硬件</td><td>RTX 4070 Laptop</td><td>8 GB 显存 · 只能用 blockswap</td></tr>
+      </table>
+    </div>
+
+    <figure>
+      <img src="/owner-live2d/images/15-time-budget.png" alt="时间预算分布">
+      <figcaption><b>图 1 · 时间账。</b>纯 GPU 建模只有 23 分钟，其余 90 分钟全花在「嘴」上。这个比例不是失败，是这类 AI 流水线的真实形态。</figcaption>
+    </figure>
+
+    <div class="note">
+      <b>为什么只能用 blockswap：</b>8 GB 显存跑不了量化版本，会直接崩。blockswap 是这台机器上唯一稳定的模式。
+    </div>
+  </section>
+
+  <section id="s1">
+    <div class="step-no">STEP 01</div>
+    <h2>输入：一张半身立绘</h2>
+    <p class="sub">选她的原因不是好看，是<strong>好分</strong>。</p>
+
+    <figure>
+      <img src="/owner-live2d/images/01-source.png" alt="输入立绘" style="max-width:480px;margin:0 auto">
+      <figcaption><b>图 2 · 原始输入。</b>正面、对称、部件边界清晰（头发 / 脸 / 衣服分层明显），是 AI 分层最友好的形态。侧身、复杂遮挡、手持道具都会让分层成功率大打折扣。</figcaption>
+    </figure>
+
+    <div class="note">
+      <b>对输入的四条硬要求（实测）：</b>正面、无大透视、五官和头发边界清楚、背景干净。满足这些，分层基本不出错；不满足，后面每一环都会连锁崩。
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="step-no">STEP 02</div>
+    <h2>AI 分层：一张图切成 21 个部件</h2>
+    <p class="sub">整条链路最「魔法」的一步，也是最容易让人误会的一步。</p>
+
+    <p>用 LayerDiff 的 blockswap 模式把整张图分解成语义部件。输出 PSD 是 1024×1024、21 个图层，每个图层<strong>保持原位</strong>（不是紧贴边界的裁剪）——这样后面 PSD2Live 才能正确还原布局。</p>
+
+    <pre><span class="c"># 实际执行的命令</span>
+SEETHROUGH_HOME=".../see-through" \
+SEETHROUGH_PYTHON="D:/st-env/Scripts/python.exe" \
+python -m layerkit run \
+  --image work_u1/source_halfbody.jpg \
+  --out work_u1/output \
+  --backend local --mode blockswap --resolution 1024</pre>
+
+    <figure>
+      <img src="/owner-live2d/images/04-layers-grid.png" alt="图层网格">
+      <figcaption><b>图 3 · 21 个图层逐层导出。</b>部件齐全：上衣、前发、后发、嘴、手臂、眼白、虹膜、睫毛、眉毛、耳朵、脸、腿。无空层、无重名、无未识别层。</figcaption>
+    </figure>
+
+    <div class="warn">
+      <b>这里埋下了最大的坑。</b>嘴只被分成<strong>一层闭合的唇</strong>——没有口腔、没有牙、没有舌头。AI 分层只还原「图里看得见的东西」，而闭嘴的立绘里，牙和舌头本来就不存在。可 Live2D 要说话、要惊讶，就必须有它们。这个问题在第 5 步才爆出来。
+    </div>
+
+    <h3>质量报告里被忽略的一行</h3>
+    <p>报告里有这么一句：<code>"嘴只有闭口一层：See-through 不产出张嘴/牙/舌，说话只能靠网格拉扯。"</code> 当时的理解是「有点遗憾但能凑合」，实际是「根本凑合不了」。</p>
+    <p><strong>工具方的提示要当硬约束读，不要当备注读。</strong></p>
+  </section>
+
+  <section id="s3">
+    <div class="step-no">STEP 03</div>
+    <h2>PSD → moc3：参数、表情、物理</h2>
+    <p class="sub">从静帧变成有骨骼的活物。</p>
+
+    <p>PSD2Live 把每个图层转成 ArtMesh，自动套上标准人体参数（<code>ParamAngleX/Y/Z</code>、<code>ParamEyeLOpen</code>、<code>ParamMouthOpenY</code>、<code>ParamBodyAngle</code> 等共 78 个），并生成全套运行时资源：</p>
+
+    <div class="stats" style="margin:24px 0 8px">
+      <div class="stat"><div class="v">2.0<span>MB</span></div><div class="k">moc3 模型本体</div></div>
+      <div class="stat"><div class="v">7</div><div class="k">表情 exp3</div></div>
+      <div class="stat"><div class="v">5</div><div class="k">动作 motion3</div></div>
+      <div class="stat"><div class="v">18</div><div class="k">物理组</div></div>
+    </div>
+
+    <div class="tw">
+      <table>
+        <tr><th>产物</th><th>规格</th><th>说明</th></tr>
+        <tr><td>moc3</td><td>2.0 MB</td><td>Cubism 5 模型本体</td></tr>
+        <tr><td>cmo3</td><td>6.2 MB</td><td>可编辑源工程</td></tr>
+        <tr><td>表情</td><td>7 个</td><td>微笑 / 悲伤 / 生气 / 惊讶 / 害羞 / 困倦 / 阴沉</td></tr>
+        <tr><td>动作</td><td>5 个</td><td>Idle / Blink / Nod / Shake / Talk</td></tr>
+        <tr><td>物理</td><td>18 组</td><td>头发摆动、果冻眼、胸部、眉弓弹簧</td></tr>
+        <tr><td>变形器</td><td>37 个</td><td>头部容器 / 九宫格脸部透视 / 头发跟随</td></tr>
+      </table>
+    </div>
+
+    <p>脸部用九宫格透视算法（<code>perspective-parallelogram-nine-pose-v2</code>），转头时五官会跟着做透视位移——这是它比「纯 2D 平移」像样的地方。</p>
+
+    <div class="ok">
+      <b>这一步是整条链路最省心的。</b>PSD 干净，PSD2Live 就基本一次成型，6 分钟出全套。问题几乎都来自上游（分层质量）和下游（运行时表现），中间这一段反而最稳。
+    </div>
+  </section>
+
+  <section id="s4">
+    <div class="step-no">STEP 04</div>
+    <h2>网页搭建：让它真的能交互</h2>
+    <p class="sub">moc3 本身不会动，得有人喂它时间。</p>
+
+    <p>用 PixiJS + pixi-live2d-display 在浏览器里跑，依赖全部离线化，断网也能开。过程中踩了三个坑，每一个都「不报错」：</p>
+
+    <div class="chain">
+      <div class="chain-item fail">
+        <div class="t">ESM 版本不挂全局 PIXI</div>
+        <div class="d">要从模块直接导 <code>Live2DModel</code> / <code>startUpCubism4</code> / <code>cubism4Ready</code>，不能靠 <code>window.PIXI</code>。</div>
+      </div>
+      <div class="chain-item fail">
+        <div class="t">Vite 预打包丢 TickerPlugin → canvas 全透明</div>
+        <div class="d"><code>app.ticker</code> 是 undefined。现象是画布全黑，看起来像资源没加载，其实是渲染循环根本没跑。解法：自建 <code>requestAnimationFrame</code>。</div>
+      </div>
+      <div class="chain-item fail">
+        <div class="t">自建 rAF 里必须每帧 model.update(dt)</div>
+        <div class="d">只调 <code>app.render()</code> 的话，表情、动作、物理全都不生效，画面永远停在初始姿态——像个雕像。</div>
+      </div>
+    </div>
+
+    <pre><span class="c">// 唯一正确的渲染循环</span>
+let last = performance.now();
+(function loop(){
+  requestAnimationFrame(loop);
+  const now = performance.now();
+  const dt = now - last; last = now;
+  if (model?.update) model.update(dt);   <span class="c">// ← 不能省</span>
+  if (app?.renderer) app.render();
+})();</pre>
+
+    <div class="warn">
+      <b>「全透明」和「像雕像」是两类不报错的失败，也是 AI 工具链里最耗时间的部分。</b>控制台一片安静，你以为在调试资源，其实在调试时序。
+    </div>
+
+    <p>还有一个小坑：表达式按钮误报「缺少表达式」。原因是新版适配层里 <code>settings.FileReferences.Expressions</code> 不存在了，正确做法是直接 <code>model.expression('惊讶')</code>。</p>
+  </section>
+
+  <section id="s5">
+    <div class="step-no">STEP 05</div>
+    <h2>嘴不见了：一次典型的「在本地正常」</h2>
+    <p class="sub">整条链路最值得记录的一段。</p>
+
+    <h3>现象</h3>
+    <p>自动化测试（无头 Chromium + 软件 GL）看起来一切正常。但真实浏览器里，<strong>角色脸上没有嘴</strong>。</p>
+
+    <div class="note">
+      <b>第一反应是「不可能」——截图里明明有一条嘴线。</b>这个矛盾本身就是答案：<strong>软件渲染和硬件渲染对「塌缩网格」的处理不一样</strong>。无头环境里那点残留像素，在真实 GPU 上直接归零。
+    </div>
+
+    <h3>诊断：读运行时数据，而不是看图</h3>
+    <p>用 Playwright 把嘴部 drawable 的顶点位置和 UV 全读出来，在三个开合值下测：</p>
+
+    <pre><span class="c">// ParamMouthOpenY = 0 / 50 / 100 时，嘴网格的包围盒</span>
+w = 0.0345   h = 0.0182   <span class="c">// 三个值下完全不变</span></pre>
+
+    <div class="warn">
+      <b>根因钉死：</b>宽高<strong>恒定不变</strong>，说明 PSD2Live 根本没给嘴建「开合变形器」。<code>ParamMouthOpenY</code> 这个参数存在、在动、能读出来，但它<strong>什么都没驱动</strong>。参数成了一个空转的旋钮。
+    </div>
+
+    <h3>为什么「开合 100 反而正常」</h3>
+    <p>因为嘴网格只有一层闭口形状，开合值低时它向中心塌缩（消失），开到 100 时被拉伸到极限，反而还能看见一条线。<strong>这是错误实现的副作用，不是正确行为。</strong></p>
+
+    <h3>第一版修复：改数据文件</h3>
+    <p>把 <code>talk.motion3.json</code> 里 58 个开合关键帧全部抬到 1.0，<code>surprised.exp3</code> 从 0.6 改到 1.0；同时在渲染循环加钳制兜底。</p>
+
+    <div class="warn">
+      <b>钳制没起作用。</b>motion 的优先级高于运行时写的值，怎么钳都会被覆盖。<strong>真正起效的只有改源头数据文件。</strong>教训：参数对不上，先改 motion / exp3，别指望在渲染层拦。
+    </div>
+
+    <p>嘴回来了，但只是「一条线」回来了——闭嘴的线。说话、惊讶的时候，嘴里还是空的。</p>
+  </section>
+
+  <section id="s6">
+    <div class="step-no">STEP 06</div>
+    <h2>补张嘴素材：Live2D 的原生做法</h2>
+    <p class="sub">网格不会变形，那就换贴图。</p>
+
+    <p>既然嘴网格是死的，唯一的路是 Live2D 的标准差分手法：<strong>同一个网格，换不同贴图</strong>。运行时监听参数，开合超过阈值就切到「张嘴版」。</p>
+
+    <h3>先搞清楚嘴在哪、有多大</h3>
+
+    <figure>
+      <img src="/owner-live2d/images/05-texture-atlas.png" alt="贴图总览">
+      <figcaption><b>图 4 · 4096×4096 贴图。</b>所有部件被塞进各个 UV 岛，嘴只是其中很小的一块。</figcaption>
+    </figure>
+
+    <div class="compare">
+      <figure>
+        <img src="/owner-live2d/images/07-mouth-position.png" alt="嘴在脸上的位置">
+        <figcaption><b>图 5 ·</b> 嘴在脸图层里的位置（红框）。整张嘴约占脸宽 20%，在最终画面上只有几个像素高。</figcaption>
+      </figure>
+      <figure>
+        <img src="/owner-live2d/images/06-uv-island-mouth.png" alt="嘴部 UV 岛">
+        <figcaption><b>图 6 ·</b> 嘴部 UV 岛放大后的真面目：<b style="color:#e3b571">35 × 18 像素</b>。这是整件事的天花板。</figcaption>
+      </figure>
+    </div>
+
+    <h3>第一次尝试：用程序画</h3>
+    <p>写了 120 行 Python（PIL），取原唇的 alpha 做蒙版，12 倍超采样，分层画：口腔暗部 → 上排牙（7 颗圆角矩形）→ 下唇 → 舌头（椭圆 + 中线）。</p>
+
+    <div class="compare">
+      <figure>
+        <img src="/owner-live2d/images/08-old-program-mouth.png" alt="程序画的嘴">
+        <figcaption>牙齿像一排方块，舌头像个粉色半圆，和原图的柔和半厚涂完全不是一个东西。</figcaption>
+      </figure>
+      <figure>
+        <img src="/owner-live2d/images/09-gpt-generated-mouth.png" alt="GPT 生成的嘴">
+        <figcaption>花瓣形牙齿、牙缝自然、口腔有渐变、舌头是水滴形带柔光。差了两个量级。</figcaption>
+      </figure>
+    </div>
+
+    <div class="warn">
+      <b>第 1 版当时判断是「能用」，实际是「不能用」。</b>因为自动化测试只看「参数有没有切换、贴图有没有加载」，不管「好不好看」。<strong>能自动验证的东西和真正重要的东西，经常不是一回事。</strong>
+    </div>
+  </section>
+
+  <section id="s7">
+    <div class="step-no">STEP 07</div>
+    <h2>外包给生图模型</h2>
+    <p class="sub">程序画不出手感，那就让懂画的来画。</p>
+
+    <p>难点不是「画一张张嘴」，而是<strong>画一张能贴回去的嘴</strong>——形状、比例、唇形必须和原图对得上，否则贴回去就是灾难。所以交接包不是随便几张参考图，而是一套带几何约束的说明。</p>
+
+    <figure>
+      <img src="/owner-live2d/images/10-prompt-card.png" alt="提示词约束">
+      <figcaption><b>图 7 · 提示词核心是这 8 条硬约束。</b>最关键的是第 2 条：唇外轮廓必须逐像素不动，只允许改唇以内的区域。</figcaption>
+    </figure>
+
+    <div class="note">
+      <b>交接包 11 张图各有分工：</b>全身图定画风，脸部特写定唇色肤色，闭嘴特写当编辑主图，透明贴图和 alpha 蒙版定几何，<b>还有一张「当前失败版」当反面教材</b>——明确告诉模型「不要画成这样」，比只给正面例子有效得多。
+    </div>
+  </section>
+
+  <section id="s8">
+    <div class="step-no">STEP 08</div>
+    <h2>接回去：那个静默失败的 v 轴</h2>
+    <p class="sub">整个项目最磨人的地方。</p>
+
+    <p>图有了，贴回贴图后，网页里<strong>什么都看不见</strong>。贴图确实改了，文件大小变了，像素也写进去了——就是不显示。</p>
+
+    <h3>排查顺序</h3>
+    <div class="chain">
+      <div class="chain-item okk"><div class="t">贴图加载了吗？</div><div class="d">加载了。<code>fetch</code> 返回 200，纹理 valid = true。</div></div>
+      <div class="chain-item okk"><div class="t">贴图被切换到 open 了吗？</div><div class="d">切了。<code>textureCacheIds</code> 确实指向 <code>texture_open.png</code>。</div></div>
+      <div class="chain-item okk"><div class="t">写入位置算对了吗？</div><div class="d">读了 UV，算出应该在 y ≈ 4074，也确实写在那。</div></div>
+      <div class="chain-item fail"><div class="t">那为什么不显示？</div><div class="d">——卡在这里，猜了 40 分钟。</div></div>
+      <div class="chain-item okk"><div class="t">红绿探针实验</div><div class="d">5 分钟定位真相，见下图。</div></div>
+    </div>
+
+    <h3>用探针把真相逼出来</h3>
+    <p>做了一块探针贴图：<strong>顶部画红的、底部画绿的</strong>，位置都对准嘴的 UV 岛。看模型到底采样哪一块。</p>
+
+    <figure>
+      <img src="/owner-live2d/images/11-vaxis-probe.png" alt="v 轴探针">
+      <figcaption><b>图 8 ·</b> 结果：模型采到<b style="color:#e5706e">顶部那一块</b>。也就是 UV 的 <code>v ≈ 0.997</code> 对应贴图 <code>y ≈ 4</code>，<strong>不是</strong>按 <code>(1-v)×4096</code> 算出来的 4074。</figcaption>
+    </figure>
+
+    <div class="warn">
+      <b>这就是「静默失败」的典型形态：</b>没有报错、没有警告，数据写进了合法位置，只是写在了模型不看的地方。<strong>靠猜猜不出来，只能做实验。</strong>探针 5 分钟，瞎试 40 分钟。
+    </div>
+
+    <p>改成写 <code>y = 4~22</code> 之后，<strong>立刻显示</strong>。同一个脚本，只改了一个数字。</p>
+
+    <h3>第二个坑：不能直接叠放大图</h3>
+    <p>一开始把 40×23 的嘴图放大 5 倍直接叠到贴图上。问题：周围透明像素会覆盖邻近 UV 岛，尺寸也溢出。正确做法是<strong>先缩到 35×18 再精确 paste</strong>。</p>
+  </section>
+
+  <section id="s9">
+    <div class="step-no">STEP 09</div>
+    <h2>验收：四个状态</h2>
+    <p class="sub">不只是「能切换」，还要「看起来对」。</p>
+
+    <figure>
+      <img src="/owner-live2d/images/13-qa-4states.png" alt="四态验收">
+      <figcaption><b>图 9 · 四状态截图。</b>上排：默认闭嘴、滑杆张嘴；下排：惊讶表情、说话节奏。四个状态嘴部都正常显示牙齿和口腔，console 错误 0 条。</figcaption>
+    </figure>
+
+    <div class="tw">
+      <table>
+        <tr><th>触发方式</th><th>行为</th></tr>
+        <tr><td>滑杆 &gt; 45</td><td>切换到张嘴贴图</td></tr>
+        <tr><td>「惊讶」表情</td><td>开合 1.0 + 张嘴贴图</td></tr>
+        <tr><td>「Talk」动作</td><td>随机节奏切换（110~240ms）</td></tr>
+        <tr><td>闭嘴 / 其他表情</td><td>回原贴图</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="s10">
+    <div class="step-no">STEP 10</div>
+    <h2>还没解决的：接缝与分辨率</h2>
+    <p class="sub">这一节不美化。</p>
+
+    <h3>接缝</h3>
+    <p>为了让牙齿足够大，把 GPT 图按「牙列一段、口腔一段」分段压缩，再拼进 18 像素高的 UV 岛。<strong>两段交界出现了一条横向硬边</strong>——牙齿下沿和口腔上沿像素不连续，放大看是一道明显的线。</p>
+
+    <figure>
+      <img src="/owner-live2d/images/12-seam-artifact.png" alt="接缝">
+      <figcaption><b>图 10 ·</b> 红线处就是拼接缝。在 35×18 的尺度下只占一两行像素，但在脸上放大后能看出来。</figcaption>
+    </figure>
+
+    <p>根因很清楚：<strong>分段拼接本身就是错的</strong>。正确做法是整块一次性压缩（保留内部连续渐变），代价是牙齿会变小。这是一个必须权衡的取舍：<strong>要牙大，就有缝；要无缝，牙就小。</strong></p>
+
+    <h3>分辨率</h3>
+    <p>35×18 是当前 moc3 的硬上限。哪怕 GPT 给 1024 px 的嘴，最后也要压到这个尺寸。牙齿在脸上实际只有约 2 像素高，凑近看一定是软的、糊的。</p>
+
+    <div class="warn">
+      <b>要真正解决，必须扩 UV 岛</b>——改 moc3 里嘴部顶点的 UV 坐标，把它映射到贴图空白区，从而拿到几百像素的空间。这属于另一项工程（动 moc3 二进制或重跑建模），这次没做。
+    </div>
+
+    <div class="honest">
+      <h3>诚实的边界</h3>
+      <ul>
+        <li><strong>只补了嘴部差分。</strong>闭眼 / 半闭 / 睁眼三种眼部差分为零——现在的眨眼靠网格压扁实现，不是真差分。</li>
+        <li><strong>嘴部精度受限于 35×18 像素。</strong>牙齿和舌头在看清的尺度上，近看会糊。</li>
+        <li><strong>有拼接硬边。</strong>已知，未修。</li>
+        <li><strong>唇形和原立绘不完全一致。</strong>GPT 画的是上扬微笑弧，原角色是平直小嘴；靠唇层遮挡弱化了，但不是零差异。</li>
+        <li><strong>「AI Live2D」这个说法要谨慎。</strong>这条链路是「AI 分层 + 规则建模 + 手工修」，不是端到端 image-to-live2d。See-through 作者本人也否认这是 image-to-live2d 工具。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="retro" style="border-bottom:none">
+    <div class="step-no">RETRO</div>
+    <h2>如果重来一次</h2>
+
+    <ol>
+      <li><strong>先读质量报告，再动手。</strong>「嘴只有闭口一层」第一天就在报告里，我当备注读了。工具的警告应当当契约读。</li>
+      <li><strong>不要用「能跑」当「好用」的标准。</strong>自动化测的是参数和加载，不是观感。观感必须人眼看。</li>
+      <li><strong>遇到「写得对但不显示」，先做探针实验。</strong>红绿双色块 5 分钟能定位的事，别用 40 分钟猜。</li>
+      <li><strong>在 35×18 的约束下，不要试图做细节。</strong>应该做「色块关系」：一整块暗口腔 + 一条亮牙带 + 一个粉舌形，比画细牙缝有效得多。</li>
+      <li><strong>参数空转要第一时间验。</strong>改完参数先读一次顶点位置，确认它真的动了——不要只看画面有没有变化（可能只是颜色变了）。</li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>制作记录 · 2026 年 12 月<br>
+    工程源码与脚本：<a href="https://github.com/lucinwen/resume">github.com/lucinwen/resume</a><br>
+    本页所有配图均由流程中的真实截图与中间产物生成，未做美化。</p>
+  </footer>
+
+</div>
+
+<script type="module" src="./player.js"></script>
+
+</body>
+</html>
