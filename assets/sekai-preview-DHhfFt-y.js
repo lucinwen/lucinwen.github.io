@@ -1,0 +1,1 @@
+var e=`/assets/concept-art-C7wH7MNx.jpg`,t=`/assets/sekai-preview-BXz_XQh8.jpg`;export{e as n,t};

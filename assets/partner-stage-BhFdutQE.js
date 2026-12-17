@@ -1,0 +1,1 @@
+var e=`/assets/partner-stage-CLttgUq_.jpg`;export{e as t};

@@ -6,6 +6,12 @@
 
 我在哈尔滨工业大学读数字媒体艺术，做 AI 产品设计与研发。在腾讯 IEG 的两期 TechFuture 中，我参与了游戏创作 Agent 和美术工具研发。我也发起了 Belean，带领 8 人团队开发多模态数字伙伴。
 
+[60 秒作品短片](https://lucinwen.github.io/showreel.mp4)　 · 　[一页文字简历](https://lucinwen.github.io/resume-text.pdf)　 · 　[实习经历](https://lucinwen.github.io/#/experience)
+
+### 按方向看作品
+
+[多模态交互](https://lucinwen.github.io/#/focus/agent)　 · 　[AI 游戏创作](https://lucinwen.github.io/#/focus/game)　 · 　[空间体验](https://lucinwen.github.io/#/focus/spatial)
+
 ### 可以直接体验的作品
 
 - [**Nightfall · 流明港**](https://lucinwen.github.io/demos/nightfall/index.html)　看 UE5 实机里从街道驾驶到自由飞行的切换，或在浏览器里完成夜班摄影任务。
