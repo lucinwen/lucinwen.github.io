@@ -1,0 +1,1 @@
+import{G as e}from"./runtime-core.esm-bundler-Z_PW0jTs.js";import{n as t}from"./pinia-DogLjYuN.js";var n=t(`ui`,()=>{let t=e(!1),n=e(`idle`);function r(){t.value=!0}function i(){t.value=!1}function a(){t.value=!t.value}function o(e){n.value=e}return{chatOpen:t,avatarState:n,openChat:r,closeChat:i,toggleChat:a,setAvatarState:o}});export{n as t};

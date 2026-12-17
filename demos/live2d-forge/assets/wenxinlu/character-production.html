@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用 Nano Banana 3 制作角色 · WENXINLU</title>
+  <link rel="icon" href="./mark.png">
+  <link rel="stylesheet" href="./theme.css">
+</head>
+<body class="archive-guide-page">
+  <main class="archive-guide">
+    <a href="../../#production">← 返回 Live2D Forge</a>
+    <h1>用 Nano Banana 3 制作角色</h1>
+    <p>输入一张已有立绘，得到分层 PSD 和网页舞台用的 <code>.k2d</code>。模型是 Google 的 <code>gemini-nano-banana-3</code>，Forge 的 <code>nb3</code> 路线会用它制作感知图与拆分部件，再在本机装配和绑定。</p>
+
+    <h2>准备一张立绘和 Gemini API Key</h2>
+    <p>首张选正脸、五官清楚、遮挡较少的单人半身图。把有权发送给 Gemini 的立绘放到本项目的 <code>build/characters/first/input.png</code>。在 <a href="https://aistudio.google.com/apikey">Google AI Studio</a> 创建能访问 Nano Banana 3 的付费项目 API Key。一次拆分会发多次图像请求，整只角色按实际用量计费。<a href="https://aistudio.google.com/docs/models/gemini-nano-banana-3#pricing">Google 官方价格</a></p>
+
+    <h2>在 WSL 生成一只角色</h2>
+    <p>在 Forge 项目目录的 PowerShell 中进入本机已配置的发行版。</p>
+    <pre><code>wsl -d WXL-Forge-20261210</code></pre>
+    <p>进入 Bash 后执行。Key 输入时不回显。以下命令会将所选立绘及其裁片发送给 Gemini。</p>
+    <pre><code>read -rsp 'Gemini API key: ' GEMINI_API_KEY; printf '\n'
+export GEMINI_API_KEY NB3_MODEL=gemini-nano-banana-3
+PATH="$PWD/scripts/windows-curl:$PATH" ./build/live2d-forge run build/characters/first/input.png \
+  -o build/characters/first/avatar.k2d \
+  --work-dir build/characters/first/work --backend nb3 --vlm off
+unset GEMINI_API_KEY</code></pre>
+    <p>输出 <code>avatar.k2d</code> 和 <code>work/avatar.psd</code>。<code>work/nb3/</code> 留存感知图、部件裁片与拆分记录。<code>--vlm off</code> 关闭额外的视觉评审，NB3 拆层仍会调用 Gemini。命令里的 <code>PATH</code> 让本机 WSL 通过 Windows 的网络访问 Gemini。</p>
+
+    <h2>登记到作品墙并检验舞台</h2>
+    <p>回到同一项目目录的 PowerShell。登记命令检查 K2D 包的图层引用。最后一个参数是可选的封面文件。</p>
+    <pre><code>node scripts/register-character.mjs first "我的第一个角色" build/characters/first/avatar.k2d build/characters/first/input.png
+node scripts/site.mjs sync</code></pre>
+    <p>刷新<a href="../../#cast-sec">角色墙</a>和<a href="../../stage/">舞台</a>。第一个带封面的角色会出现在首页，默认舞台优先打开你的角色，上游示例可在单独的集合里查看。先检查中立、左右转头、闭眼、张嘴和发束摆动，再用不同英文 ID 登记下一只角色。</p>
+  </main>
+</body>
+</html>

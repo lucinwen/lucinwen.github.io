@@ -1,0 +1,1 @@
+var e=`/assets/sceneweaver-C0218vZW.png`;export{e as t};
