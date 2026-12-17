@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumen Reach • Nightfall in Unreal Engine 5</title>
+<style>
+:root{color-scheme:dark;--ink:#0a1116;--paper:#f3efe7;--mist:#acbec6;--mint:#85e3c4;--line:#2b3b42;--amber:#ffb684}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:var(--ink);color:var(--paper);margin:0 auto;font:16px/1.6 "Segoe UI",system-ui,sans-serif}a{color:inherit;text-decoration:none}a:hover{color:var(--mint)}
+main,nav,footer{max-width:1660px;margin:auto;padding:0 5vw}
+nav,footer{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+nav{min-height:76px;border-bottom:1px solid var(--line)}.links{display:flex;gap:24px;flex-wrap:wrap;font-weight:500;font-size:.91rem}
+.brand,.index,.detail-note,small,footer,#count{font:600 12px/1.5 "Cascadia Mono",Consolas,monospace;letter-spacing:.125em;text-transform:uppercase;color:var(--mint)}
+.brand{display:inline-flex;align-items:center;gap:13px;color:var(--paper)}svg{height:36px;width:36px}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:7vh 0 4vh}.intro div{flex:none}.intro p{max-width:26em;margin:0 0 .2rem;color:var(--mist);font-size:1.05rem}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.08;font-weight:500;letter-spacing:-.055em}h1{font-size:clamp(3.5rem,7.32vw,8.5rem)}h2{font-size:clamp(2.05rem,3.5vw,4rem)}.index{display:block;margin-bottom:12px}.detail-note{display:flex;justify-content:space-between;gap:10px;margin-top:14px;color:var(--mist);flex-wrap:wrap}
+video{display:block;width:100%;max-height:82vh;aspect-ratio:16/9;background:#000}section{margin-top:8vh;padding-top:3vh;border-top:1px solid var(--line)}
+.reels{display:flex;align-items:baseline;gap:16px 26px;flex-wrap:wrap;margin:10px auto 19px}
+.reels button{font-weight:500;line-height:2.3;color:var(--mist);font-size:15px;border-bottom:2px solid transparent}
+.reels button[aria-pressed=true]{color:var(--mint);border-color:currentColor}
+.reels button:hover{color:var(--paper)}
+h2{letter-spacing:-.02em}.links{gap:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 25px;margin-top:34px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}.frame{display:block;text-align:left;align-self:start}.frame:first-child:nth-last-child(odd){grid-column:1/-1}
+.image{display:block;position:relative;overflow:hidden;background:#111e26;aspect-ratio:16/9}.image img{display:block;width:100%;height:auto;transition:transform .35s ease}.image i{position:absolute;font:400 24px/42px system-ui;width:42px;text-align:center;right:14px;bottom:14px;background:#050c12b0;color:white;opacity:0;transition:opacity .22s}
+.frame:hover i,.frame:focus-visible i{opacity:1}.frame:hover img{transform:scale(1.017)}
+.frame strong{display:block;margin-top:12px;font-size:1.27rem;letter-spacing:-.02em;font-weight:600}.detail{display:block;font-size:.96rem;color:var(--mist)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:6px}footer{margin-top:90px;padding-top:25px;padding-bottom:38px;border-top:1px solid var(--line)}
+dialog{padding:0;border:0;background:#060a0d;width:100vw;height:100dvh;max-width:none;max-height:none;color:var(--paper)}dialog::backdrop{background:#060a0d}
+.stage{display:flex;flex-direction:column;height:100%}.tools,.caption{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 3vw}.tools button{font-size:1.04rem;padding:.22rem .6rem}.tools button:hover,.caption a{color:var(--mint)}
+#photo{display:block;flex:1;min-height:0;width:100%;object-fit:contain}.caption{padding-bottom:25px}.caption h3{font-weight:500}.caption a{flex:none;font-size:.91rem}
+@media(max-width:780px){nav{padding-block:16px}.links{gap:12px}.intro{display:block}.intro p{margin-top:1.2em}.grid{grid-template-columns:1fr;gap:30px}.tools{gap:5px}.caption{align-items:start}.detail{font-size:.91rem}.intro{padding-top:5vh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.image img{transition:none}.frame:hover img{transform:none}}
+.pair{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b151b}
+.pair img,.pair input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#older{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.pair input{appearance:none;background:none;cursor:ew-resize;opacity:0}
+.pair:focus-within{outline:2px solid var(--mint);outline-offset:5px}
+.pair .tag{position:absolute;top:14px;left:14px;background:#050c12cf;padding:5px 12px;font-size:14px}
+.pair .right{left:auto;right:14px;color:var(--mint)}
+.seam{position:absolute;top:0;height:100%;left:var(--split);width:2px;background:var(--paper);box-shadow:0 0 7px #000b}
+.seam:after{content:'↔';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);color:var(--ink);background:var(--paper);font-size:22px;line-height:42px;width:42px;text-align:center;border-radius:50%}
+details{margin:24px 0;color:var(--mist);max-width:65em}summary{color:var(--mint);cursor:pointer}details p{margin-top:8px}kbd{display:inline-block;font:600 .91rem Consolas,monospace;color:var(--paper);padding:0 .37em;border:1px solid #52646b;border-radius:4px}
+.locator{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:3vw;margin-top:34px}
+.chart{position:relative}.chart img{display:block;width:100%;height:auto}.chart button{position:absolute;transform:translate(-50%,-50%);width:clamp(15px,1.6vw,24px);height:clamp(15px,1.6vw,24px);padding:0;border-radius:50%;outline-offset:0;display:grid;place-items:center;cursor:pointer}
+.chart button:after{content:'';width:52%;height:52%;border-radius:50%;background:var(--paper);border:2px solid #092334;box-shadow:0 0 0 1px #fff}
+.chart button:is(:hover,:focus-visible,[aria-pressed=true]):after{background:var(--amber);box-shadow:0 0 0 2px var(--amber),0 0 0 7px #ffb68440}
+.location select{background:var(--ink);color:var(--paper);padding:8px 5px;border:0;border-bottom:1px solid var(--line);font:500 clamp(1.1rem,2vw,1.6rem) "Segoe UI",system-ui,sans-serif;width:100%;cursor:pointer}
+.location .frame{margin:20px 0 10px;width:100%}.location .index{color:var(--amber);margin:24px 0 7px}
+@media(max-width:850px){.locator{grid-template-columns:1fr}.location .frame{margin:12px 0}.location .index{margin-top:12px}}
+</style>
+</head>
+<body><a style="display:block;padding:12px;color:#97e4d5;font:14px system-ui" href="../index.html#archive">← Project Nightfall · 返回作品</a>
+<nav id="top"><a class="brand" href="#top"><svg viewBox="0 0 40 40" role="img" aria-label="Tide Eye emblem">
+<g fill="none" stroke="#85e3c4" stroke-width="1.6"><circle cx="20" cy="20" r="16" stroke-dasharray="22.4 2.74"/><circle cx="20" cy="20" r="12"/><path d="M0 20h9m22 0h9M20 0v9m0 22v9"/></g></svg>Project Nightfall</a><div class="links"><a href="#atlas">游览图</a> <a href="#part01">晴港</a> <a href="#part02">飞行</a> <a href="#part03">商圈</a> <a href="#part04">地标</a> <a href="#part05">出行</a> <a href="#part06">天光</a> <a href="#part07">迭代</a> <a href="#compare">前后对照</a> <a href="drive.html">四条驾驶路线 ↗</a></div></nav>
+<main><div class="intro"><div><small>Unreal Engine 5.8 &nbsp; / &nbsp; 城市探索版</small><h1>Lumen Reach</h1></div>
+<p>从南拱廊沿街走到晴港，换乘海燕飞越海湾。下方 98 张照片均来自虚幻引擎实机，包括开发过程中的对照画面。</p></div>
+<div class="reels"><button type="button" aria-pressed="true" data-reel="Highlights.mp4" data-cover="Sunbreak/PalmLine.webp">90 秒实机剪辑</button><button type="button" aria-pressed="false" data-reel="LumenReach.mp4" data-cover="Sunbreak/PalmLine.webp">全城巡游</button><button type="button" aria-pressed="false" data-reel="PalmWalk.mp4" data-cover="Sunbreak/Sol.webp">沿街步行</button><button type="button" aria-pressed="false" data-reel="Petrel.mp4" data-cover="Flight/PetrelBank.webp">晴港试飞</button><button type="button" aria-pressed="false" data-reel="Bookshop.mp4" data-cover="Final/Amber.webp">琥珀拱廊</button><button type="button" aria-pressed="false" data-reel="Breakwater.mp4" data-cover="Final/SoundCurve.webp">高架驾驶</button><button type="button" aria-pressed="false" data-reel="NorthChannel.mp4" data-cover="Final/WindingRoad.webp">沿河行车</button><button type="button" aria-pressed="false" data-reel="KitePoint.mp4" data-cover="Final/KiteFront.webp">前往西岬</button><button type="button" aria-pressed="false" data-reel="GlassOrgan.mp4" data-cover="Final/GrandOrgan.webp">盐湾环线</button></div><video id="screen" controls playsinline preload="none"></video>
+<div class="detail-note"><span>UE5 实录 &nbsp; / &nbsp; 固定步长录制，每秒 30 帧，实际帧率随场景变化</span><span>点开照片查看原始 PNG，使用 ← → 键切换</span></div>
+<details><summary>进入游戏后怎么走</summary>
+<p>南拱廊出生点旁就是白色轿车。靠近按 <kbd>E</kbd> 上车，用 <kbd>WASD</kbd> 行驶，<kbd>V</kbd> 切到驾驶位。停车后按 <kbd>E</kbd> 下车。</p>
+<p>步行时按 <kbd>J</kbd> 直达晴港白天的棕榈道。按 <kbd>Q</kbd> 进入海燕，按住 <kbd>Space</kbd> 垂直上升，越过楼顶再按 <kbd>W</kbd> 前进。<kbd>Ctrl</kbd> 下降，<kbd>B</kbd> 刹停，<kbd>E</kbd> 原路返航。着陆后再按一次 <kbd>E</kbd> 离舱。</p>
+<p>90 秒剪辑选自下方实录，采用原始帧和对应的游戏合成音轨。全城巡游包含预设镜头以及一段实际控制角色和车辆的演示，路口碰撞和停车过程完整保留。步行、试飞和四条驾驶录像由程序输入控制，保留全程。</p>
+<p>按 <kbd>M</kbd> 打开地图，用左右方向键切换目的地，按 <kbd>M</kbd> 收起地图。用 <kbd>T</kbd> 切换天光，<kbd>G</kbd> 切换阵雨。行车实录采用封闭路线，正常游玩时有其他车辆通行。</p></details>
+<section id="atlas"><span class="index">LUMEN REACH　/　19 处目的地</span>
+      <h2>沿街找一处落脚点</h2>
+      <div class="locator">
+      <div class="chart"><img loading="lazy" width="4096" height="3072" src="../Art/Generated/atlas.webp" alt="游戏内的城市交通图"><button type="button" class="pin" style="left:39.454%;top:37.567%" aria-label="晴港" title="晴港" aria-pressed="true" data-goal="SUNPORT / PETREL PAD" data-i="9"></button><button type="button" class="pin" style="left:33.507%;top:36.246%" aria-label="棕榈道" title="棕榈道" aria-pressed="false" data-goal="PALM WALK / WEST" data-i="0"></button><button type="button" class="pin" style="left:48.414%;top:36.246%" aria-label="南拱廊" title="南拱廊" aria-pressed="false" data-goal="SOUTH ARCADE" data-i="21"></button><button type="button" class="pin" style="left:56.224%;top:37.872%" aria-label="灯笼夜市" title="灯笼夜市" aria-pressed="false" data-goal="DOCK 87 / NIGHT MARKET" data-i="28"></button><button type="button" class="pin" style="left:38.820%;top:51.844%" aria-label="北交易所" title="北交易所" aria-pressed="false" data-goal="NORTH EXCHANGE / SKY DECK" data-i="47"></button><button type="button" class="pin" style="left:25.617%;top:51.915%" aria-label="兰花交易厅" title="兰花交易厅" aria-pressed="false" data-goal="COPPER STEPS / FLOWER HALL" data-i="41"></button><button type="button" class="pin" style="left:36.956%;top:65.182%" aria-label="灯河锦鲤" title="灯河锦鲤" aria-pressed="false" data-goal="LANTERN BAY / CARP WALK" data-i="57"></button><button type="button" class="pin" style="left:27.798%;top:70.683%" aria-label="纸桥" title="纸桥" aria-pressed="false" data-goal="PAPER BRIDGE" data-i="54"></button><button type="button" class="pin" style="left:45.282%;top:63.683%" aria-label="月窑" title="月窑" aria-pressed="false" data-goal="MOON KILN / PORCELAIN" data-i="61"></button><button type="button" class="pin" style="left:34.498%;top:72.574%" aria-label="蝠鲼商廊" title="蝠鲼商廊" aria-pressed="false" data-goal="MANTA / GALLERIA" data-i="62"></button><button type="button" class="pin" style="left:58.484%;top:51.641%" aria-label="市民日晷" title="市民日晷" aria-pressed="false" data-goal="DIAL / CIVIC ROTUNDA" data-i="40"></button><button type="button" class="pin" style="left:67.658%;top:76.483%" aria-label="玻璃管风琴" title="玻璃管风琴" aria-pressed="false" data-goal="SALT GARDENS / GLASS ORGAN" data-i="45"></button><button type="button" class="pin" style="left:69.704%;top:47.424%" aria-label="风弦码头" title="风弦码头" aria-pressed="false" data-goal="WINDHARP / MUSIC PIER" data-i="35"></button><button type="button" class="pin" style="left:72.836%;top:42.292%" aria-label="至日影院" title="至日影院" aria-pressed="false" data-goal="SOLSTICE / CINEMA" data-i="44"></button><button type="button" class="pin" style="left:66.255%;top:40.717%" aria-label="珠母门" title="珠母门" aria-pressed="false" data-goal="NACRE GATE / E1" data-i="69"></button><button type="button" class="pin" style="left:66.255%;top:20.851%" aria-label="火山泉" title="火山泉" aria-pressed="false" data-goal="CALDERA / SPRINGS" data-i="42"></button><button type="button" class="pin" style="left:46.353%;top:12.061%" aria-label="潮汐博物馆" title="潮汐博物馆" aria-pressed="false" data-goal="SELENE / MUSEUM OF TIDES" data-i="43"></button><button type="button" class="pin" style="left:42.467%;top:18.158%" aria-label="极光船厅" title="极光船厅" aria-pressed="false" data-goal="AURORA / LINER TERMINAL" data-i="46"></button><button type="button" class="pin" style="left:7.261%;top:7.945%" aria-label="引航员会馆" title="引航员会馆" aria-pressed="false" data-goal="KITE POINT / PILOTS&#x27; GUILD" data-i="49"></button></div>
+      <div class="location">
+      <select aria-label="选择游览地点" id="place"><option value="0">晴港</option><option value="1">棕榈道</option><option value="2">南拱廊</option><option value="3">灯笼夜市</option><option value="4">北交易所</option><option value="5">兰花交易厅</option><option value="6">灯河锦鲤</option><option value="7">纸桥</option><option value="8">月窑</option><option value="9">蝠鲼商廊</option><option value="10">市民日晷</option><option value="11">玻璃管风琴</option><option value="12">风弦码头</option><option value="13">至日影院</option><option value="14">珠母门</option><option value="15">火山泉</option><option value="16">潮汐博物馆</option><option value="17">极光船厅</option><option value="18">引航员会馆</option></select>
+      <button type="button" id="street" class="frame" aria-label="查看此处实机大图"><span class="image"><img id="front" loading="lazy" alt=""><i>↗</i></span></button>
+      <p class="detail" id="stop" aria-live="polite"></p>
+      <span class="index" id="goal"></span>
+      <p class="detail">点击图上的圆点预览实景。游戏里按 <kbd>M</kbd>，用 <kbd>←</kbd> <kbd>→</kbd> 找到上面的英文站名。收起地图，沿导航前往。</p>
+      </div></div></section>
+<section id="part01"><header><span class="index">01 / 晴港</span><h2>高架桥下的棕榈道</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="0">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="棕榈道西口" src="Sunbreak/PalmLine.webp"><i>↗</i></span>
+             <strong>棕榈道西口</strong><span class="detail">步行时按 J 来到晴港，沿砖铺步道往东走。</span></button><button class="frame" type="button" data-shot="1">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="高架回环" src="Sunbreak/HighBank.webp"><i>↗</i></span>
+             <strong>高架回环</strong><span class="detail">俯看街道两侧的天桥怎样穿过高架下方。</span></button><button class="frame" type="button" data-shot="2">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="立交下的十字路口" src="Sunbreak/Jetway.webp"><i>↗</i></span>
+             <strong>立交下的十字路口</strong><span class="detail">从人行横道望向跨街桥。</span></button><button class="frame" type="button" data-shot="3">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="沿街向东" src="Sunbreak/PalmWalk.webp"><i>↗</i></span>
+             <strong>沿街向东</strong><span class="detail">棕榈树、停靠点和商场分列两侧。</span></button><button class="frame" type="button" data-shot="4">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="晨曲广场" src="Sunbreak/Sol.webp"><i>↗</i></span>
+             <strong>晨曲广场</strong><span class="detail">商场入口的铜环围绕一枚瓷芯。</span></button><button class="frame" type="button" data-shot="5">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="短途接驳" src="Sunbreak/FerryBikes.webp"><i>↗</i></span>
+             <strong>短途接驳</strong><span class="detail">路缘留给单车，主步道从内侧穿过。</span></button><button class="frame" type="button" data-shot="6">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="小苍兰" src="Sunbreak/SolAtrium.webp"><i>↗</i></span>
+             <strong>小苍兰</strong><span class="detail">旅馆对面的花店和陈列窗。</span></button><button class="frame" type="button" data-shot="7">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="接驳航线" src="Sunbreak/PetrelKiosk.webp"><i>↗</i></span>
+             <strong>接驳航线</strong><span class="detail">停机坪入口的抵达时刻表。</span></button><button class="frame" type="button" data-shot="8">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="霞庭酒店" src="Sunbreak/KasumiDoor.webp"><i>↗</i></span>
+             <strong>霞庭酒店</strong><span class="detail">顺着垂直店招找到接待处。</span></button><button class="frame" type="button" data-shot="9">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="海燕停机坪" src="Sunbreak/PetrelPark.webp"><i>↗</i></span>
+             <strong>海燕停机坪</strong><span class="detail">走近驾驶舱，按 E 登机。</span></button><button class="frame" type="button" data-shot="10">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="海岸回环" src="Sunbreak/ShoreLoop.webp"><i>↗</i></span>
+             <strong>海岸回环</strong><span class="detail">上层桥面从两座塔楼之间折回。</span></button><button class="frame" type="button" data-shot="11">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="双层廊道" src="Sunbreak/AirLanes.webp"><i>↗</i></span>
+             <strong>双层廊道</strong><span class="detail">透过轨道和连廊看东面的高层街区。</span></button><button class="frame" type="button" data-shot="12">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="云端套房" src="Sunbreak/Sunspire.webp"><i>↗</i></span>
+             <strong>云端套房</strong><span class="detail">从塔群之间抬头看空中会所。</span></button><button class="frame" type="button" data-shot="13">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="城市全景" src="Sunbreak/Sundown.webp"><i>↗</i></span>
+             <strong>城市全景</strong><span class="detail">从西南上空看塔群的高低变化。</span></button></div></section>
+<section id="part02"><header><span class="index">02 / 飞行</span><h2>从晴港起飞</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="14">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="夜航坪" src="Final/PetrelPark.webp"><i>↗</i></span>
+             <strong>夜航坪</strong><span class="detail">侧灯和地灯照出机鼻与起落架。</span></button><button class="frame" type="button" data-shot="15">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="准备登机" src="Flight/Boarding.webp"><i>↗</i></span>
+             <strong>准备登机</strong><span class="detail">停机坪上的第三人称视角。</span></button><button class="frame" type="button" data-shot="16">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="四涵道升力" src="Flight/Petrel.webp"><i>↗</i></span>
+             <strong>四涵道升力</strong><span class="detail">按住空格垂直起飞。先升高，再给前推力。</span></button><button class="frame" type="button" data-shot="17">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="离地" src="Flight/Takeoff.webp"><i>↗</i></span>
+             <strong>离地</strong><span class="detail">先看前方楼面，再选择穿行高度。</span></button><button class="frame" type="button" data-shot="18">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="越过屋顶" src="Flight/Overflight.webp"><i>↗</i></span>
+             <strong>越过屋顶</strong><span class="detail">机尾跟随视角。</span></button><button class="frame" type="button" data-shot="19">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="转弯" src="Flight/PetrelBank.webp"><i>↗</i></span>
+             <strong>转弯</strong><span class="detail">用 A 和 D 改变航向，用 B 刹停。</span></button><button class="frame" type="button" data-shot="20">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="座舱" src="Flight/Canopy.webp"><i>↗</i></span>
+             <strong>座舱</strong><span class="detail">按 V 切换。按 E 沿原航迹自动返航。</span></button></div></section>
+<section id="part03"><header><span class="index">03 / 商圈</span><h2>潮汐大道入夜</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="21">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="南拱廊" src="Final/Arrival.webp"><i>↗</i></span>
+             <strong>南拱廊</strong><span class="detail">UE 默认出生点。白色 Keel 04 停在右手边。</span></button><button class="frame" type="button" data-shot="22">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="商业主街" src="Final/SilkRun.webp"><i>↗</i></span>
+             <strong>商业主街</strong><span class="detail">同一条路上串联了剧场、商店和交通站。</span></button><button class="frame" type="button" data-shot="23">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="弧幕路口" src="Final/Gloria.webp"><i>↗</i></span>
+             <strong>弧幕路口</strong><span class="detail">雨夜的转角大屏与临街橱窗。</span></button><button class="frame" type="button" data-shot="24">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="街道轴线" src="Final/TideEye.webp"><i>↗</i></span>
+             <strong>街道轴线</strong><span class="detail">从有轨交通下方望向剧场和展翼装置。</span></button><button class="frame" type="button" data-shot="25">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="金羽" src="Final/Suzaku.webp"><i>↗</i></span>
+             <strong>金羽</strong><span class="detail">鳞片状金属翼在两组曲面广告之间展开。</span></button><button class="frame" type="button" data-shot="26">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="百货转角" src="Final/Crossing.webp"><i>↗</i></span>
+             <strong>百货转角</strong><span class="detail">从人行道看二层连桥的下沿。</span></button><button class="frame" type="button" data-shot="27">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="店前树池" src="Final/Empress.webp"><i>↗</i></span>
+             <strong>店前树池</strong><span class="detail">立招、树影与商铺入口。</span></button><button class="frame" type="button" data-shot="28">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="八十七码头" src="Final/Market.webp"><i>↗</i></span>
+             <strong>八十七码头</strong><span class="detail">走进灯笼下的有顶市集。</span></button><button class="frame" type="button" data-shot="29">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="摊前" src="Final/Stall.webp"><i>↗</i></span>
+             <strong>摊前</strong><span class="detail">食品柜台和备餐台。</span></button><button class="frame" type="button" data-shot="30">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="纸穹书店" src="Final/DomePaper.webp"><i>↗</i></span>
+             <strong>纸穹书店</strong><span class="detail">书店入口连着贯穿整个街区的拱廊。</span></button><button class="frame" type="button" data-shot="31">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="琥珀中庭" src="Final/Amber.webp"><i>↗</i></span>
+             <strong>琥珀中庭</strong><span class="detail">折纸穹顶下的莲池。</span></button><button class="frame" type="button" data-shot="32">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="试听室" src="Final/Listening.webp"><i>↗</i></span>
+             <strong>试听室</strong><span class="detail">从唱片柜回望中庭。</span></button><button class="frame" type="button" data-shot="33">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="水庭" src="Final/OpenBooks.webp"><i>↗</i></span>
+             <strong>水庭</strong><span class="detail">近处的铜边水面映着纸灯。</span></button><button class="frame" type="button" data-shot="34">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="制琴铺" src="Final/Honey.webp"><i>↗</i></span>
+             <strong>制琴铺</strong><span class="detail">木质橱窗和隔壁的冷色陈列柜。</span></button><button class="frame" type="button" data-shot="35">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="风弦码头" src="Final/Music.webp"><i>↗</i></span>
+             <strong>风弦码头</strong><span class="detail">湾边沿街的音乐装置。</span></button><button class="frame" type="button" data-shot="36">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="枇杷茶" src="Final/TeaWalk.webp"><i>↗</i></span>
+             <strong>枇杷茶</strong><span class="detail">柜台背后的茶罐和向街的取餐口。</span></button><button class="frame" type="button" data-shot="37">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="夜里的棕榈道" src="Final/PalmWalk.webp"><i>↗</i></span>
+             <strong>夜里的棕榈道</strong><span class="detail">对照晴港白天的步行路线。</span></button></div></section>
+<section id="part04"><header><span class="index">04 / 地标</span><h2>港湾、山城与市民区</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="38">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="入夜的港湾" src="Final/Panorama.webp"><i>↗</i></span>
+             <strong>入夜的港湾</strong><span class="detail">从水面上方看市中心。</span></button><button class="frame" type="button" data-shot="39">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="中央街区" src="Final/Aerial.webp"><i>↗</i></span>
+             <strong>中央街区</strong><span class="detail">商业街、裙楼和轨道的相对位置。</span></button><button class="frame" type="button" data-shot="40">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="市民日晷" src="Final/Dial.webp"><i>↗</i></span>
+             <strong>市民日晷</strong><span class="detail">椭圆广场上的环形表盘。</span></button><button class="frame" type="button" data-shot="41">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="兰花交易厅" src="Final/FlowerHall.webp"><i>↗</i></span>
+             <strong>兰花交易厅</strong><span class="detail">从铜阶街的入口望向花市。</span></button><button class="frame" type="button" data-shot="42">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="火山泉" src="Final/SpringFront.webp"><i>↗</i></span>
+             <strong>火山泉</strong><span class="detail">环形步道穿过温泉区。</span></button><button class="frame" type="button" data-shot="43">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="潮汐博物馆" src="Final/Selene.webp"><i>↗</i></span>
+             <strong>潮汐博物馆</strong><span class="detail">从港边入口进入展厅。</span></button><button class="frame" type="button" data-shot="44">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="至日影院" src="Final/Solstice.webp"><i>↗</i></span>
+             <strong>至日影院</strong><span class="detail">沿檐下的灯走过售票窗。</span></button><button class="frame" type="button" data-shot="45">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="玻璃管风琴" src="Final/GrandOrgan.webp"><i>↗</i></span>
+             <strong>玻璃管风琴</strong><span class="detail">海湾音乐厅的主轴。</span></button><button class="frame" type="button" data-shot="46">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="极光船厅" src="Final/Liner.webp"><i>↗</i></span>
+             <strong>极光船厅</strong><span class="detail">退役客轮的船艏保留在候船大厅里。</span></button><button class="frame" type="button" data-shot="47">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="月井" src="Final/Exchange.webp"><i>↗</i></span>
+             <strong>月井</strong><span class="detail">北交易所的悬浮水母。</span></button><button class="frame" type="button" data-shot="48">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="观景台咖啡馆" src="Final/CurrentBar.webp"><i>↗</i></span>
+             <strong>观景台咖啡馆</strong><span class="detail">从交易所乘升降梯上来。</span></button><button class="frame" type="button" data-shot="49">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="引航员会馆" src="Final/KiteFront.webp"><i>↗</i></span>
+             <strong>引航员会馆</strong><span class="detail">西岬市场与航海展厅共用门廊。</span></button><button class="frame" type="button" data-shot="50">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="水产拍卖厅" src="Final/Tidemark.webp"><i>↗</i></span>
+             <strong>水产拍卖厅</strong><span class="detail">清晨交易用的分拣区。</span></button><button class="frame" type="button" data-shot="51">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="早市早餐铺" src="Final/PortSamphire.webp"><i>↗</i></span>
+             <strong>早市早餐铺</strong><span class="detail">港边的餐柜。</span></button><button class="frame" type="button" data-shot="52">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="印铺" src="Final/PortWorkroom.webp"><i>↗</i></span>
+             <strong>印铺</strong><span class="detail">港口街巷中的小店。</span></button><button class="frame" type="button" data-shot="53">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="帆具陈列" src="Final/Mast.webp"><i>↗</i></span>
+             <strong>帆具陈列</strong><span class="detail">会馆外沿的桅杆与索具。</span></button><button class="frame" type="button" data-shot="54">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="纸桥" src="Final/PaperBridge.webp"><i>↗</i></span>
+             <strong>纸桥</strong><span class="detail">运河两岸之间的木构廊桥。</span></button><button class="frame" type="button" data-shot="55">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="灯河日景" src="Sunbreak/WindingRoad.webp"><i>↗</i></span>
+             <strong>灯河日景</strong><span class="detail">枫树和座椅沿水岸展开，步道从花槽之间穿过。</span></button><button class="frame" type="button" data-shot="56">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="灯河" src="Final/WindingRoad.webp"><i>↗</i></span>
+             <strong>灯河</strong><span class="detail">沿河岸弯曲的车行路。</span></button><button class="frame" type="button" data-shot="57">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="锦鲤门" src="Sunbreak/Koinobori.webp"><i>↗</i></span>
+             <strong>锦鲤门</strong><span class="detail">河岸的风筝用三道弧形缆索悬挂。</span></button><button class="frame" type="button" data-shot="58">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="纸鲤" src="Final/PaperKoi.webp"><i>↗</i></span>
+             <strong>纸鲤</strong><span class="detail">纸面的接缝和铜丝骨架在河面上方亮起。</span></button><button class="frame" type="button" data-shot="59">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="青窑" src="Sunbreak/CedarWood.webp"><i>↗</i></span>
+             <strong>青窑</strong><span class="detail">靠近柜台看釉色和分层陈列的陶瓶。</span></button><button class="frame" type="button" data-shot="60">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="枫下小铺" src="Final/TeaStall.webp"><i>↗</i></span>
+             <strong>枫下小铺</strong><span class="detail">摊位朝着沿河街道开窗。</span></button><button class="frame" type="button" data-shot="61">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="月窑" src="Final/MoonKiln.webp"><i>↗</i></span>
+             <strong>月窑</strong><span class="detail">瓷器作坊沿着灯河开窗。</span></button><button class="frame" type="button" data-shot="62">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="蝠鲼商廊" src="Final/Portico.webp"><i>↗</i></span>
+             <strong>蝠鲼商廊</strong><span class="detail">北岸的层叠步廊。</span></button><button class="frame" type="button" data-shot="63">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="东侧三角街口" src="Final/Wedge.webp"><i>↗</i></span>
+             <strong>东侧三角街口</strong><span class="detail">两条道路在钟楼前斜交。</span></button><button class="frame" type="button" data-shot="64">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="九点以后" src="Final/AfterNine.webp"><i>↗</i></span>
+             <strong>九点以后</strong><span class="detail">转角小铺的夜间门面。</span></button><button class="frame" type="button" data-shot="65">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="冬园" src="Final/WinterGarden.webp"><i>↗</i></span>
+             <strong>冬园</strong><span class="detail">横跨高架的观景温室。</span></button></div></section>
+<section id="part05"><header><span class="index">05 / 出行</span><h2>驾车、乘轨道和升降梯</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="66">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="追车" src="Final/Driving.webp"><i>↗</i></span>
+             <strong>追车</strong><span class="detail">按 E 进入出生点旁的车。</span></button><button class="frame" type="button" data-shot="67">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="驾驶位" src="Final/Cockpit.webp"><i>↗</i></span>
+             <strong>驾驶位</strong><span class="detail">V 切换车内视角。雨天有前挡雨刷。</span></button><button class="frame" type="button" data-shot="68">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="全城导航" src="Final/Map.webp"><i>↗</i></span>
+             <strong>全城导航</strong><span class="detail">M 打开地图。方向键切换目的地。</span></button><button class="frame" type="button" data-shot="69">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="珠母门" src="Final/Nacre.webp"><i>↗</i></span>
+             <strong>珠母门</strong><span class="detail">走 E1 高架通过温室下方。</span></button><button class="frame" type="button" data-shot="70">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="东西高架" src="Final/Express.webp"><i>↗</i></span>
+             <strong>东西高架</strong><span class="detail">E1 穿过主商业区。</span></button><button class="frame" type="button" data-shot="71">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="环湾西弯" src="Final/SoundCurve.webp"><i>↗</i></span>
+             <strong>环湾西弯</strong><span class="detail">驶上 H2 的西侧弯道。</span></button><button class="frame" type="button" data-shot="72">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="越过港湾" src="Final/SoundSpan.webp"><i>↗</i></span>
+             <strong>越过港湾</strong><span class="detail">从拱肋下方通过。</span></button><button class="frame" type="button" data-shot="73">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="北行列车" src="Final/LarkCab.webp"><i>↗</i></span>
+             <strong>北行列车</strong><span class="detail">从前舱看沿线高楼。</span></button><button class="frame" type="button" data-shot="74">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="观景电梯" src="Final/SkyCab.webp"><i>↗</i></span>
+             <strong>观景电梯</strong><span class="detail">从北交易所上升到公共露台。</span></button><button class="frame" type="button" data-shot="75">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="港湾飞艇" src="Final/Skimmer.webp"><i>↗</i></span>
+             <strong>港湾飞艇</strong><span class="detail">高处的公共航线。</span></button></div></section>
+<section id="part06"><header><span class="index">06 / 天光</span><h2>同一座城的四种光线</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="76">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="朝阳" src="Dawn/Arrival.webp"><i>↗</i></span>
+             <strong>朝阳</strong><span class="detail">在出生点按一次 T。</span></button><button class="frame" type="button" data-shot="77">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="白昼的海湾" src="Sunbreak/Panorama.webp"><i>↗</i></span>
+             <strong>白昼的海湾</strong><span class="detail">从海面上方看建筑群的纵深。</span></button><button class="frame" type="button" data-shot="78">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="拂晓" src="Dawn/Panorama.webp"><i>↗</i></span>
+             <strong>拂晓</strong><span class="detail">暖光落在临水建筑上。</span></button><button class="frame" type="button" data-shot="79">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="跨海桥" src="Dawn/Approach.webp"><i>↗</i></span>
+             <strong>跨海桥</strong><span class="detail">日出时的东侧入口。</span></button><button class="frame" type="button" data-shot="80">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="多云" src="Monsoon/Avenue.webp"><i>↗</i></span>
+             <strong>多云</strong><span class="detail">阴天的南拱廊。</span></button><button class="frame" type="button" data-shot="81">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="日间车站" src="Sunbreak/Station.webp"><i>↗</i></span>
+             <strong>日间车站</strong><span class="detail">高架和岸边码头。</span></button><button class="frame" type="button" data-shot="82">
+             <span class="image"><img loading="lazy" width="2560" height="1440" alt="海湾另一侧" src="Sunbreak/Bow.webp"><i>↗</i></span>
+             <strong>海湾另一侧</strong><span class="detail">远处的结构轮廓。</span></button></div></section>
+<section id="compare"><span class="index">A / B　·　实机对照</span><h2>拖动看街景变化</h2>
+      <div class="reels"><button type="button" aria-pressed="true" data-before="Progress/BeforeCarp.webp" data-after="Sunbreak/WindingRoad.webp" data-note="看空旷的沿河路如何分出休息区、茶摊和连续的步行空间。">灯河步道</button><button type="button" aria-pressed="false" data-before="Progress/DimPad.webp" data-after="Final/PetrelPark.webp" data-note="比较夜间的机身轮廓、地灯和前起落架。">夜间停机坪</button><button type="button" aria-pressed="false" data-before="Progress/Washout.webp" data-after="Sunbreak/Panorama.webp" data-note="比较日间雾层对远处塔顶和楼群间隙的影响。">晴天天际线</button><button type="button" aria-pressed="false" data-before="Progress/UnlitWalk.webp" data-after="Final/PalmWalk.webp" data-note="对照人行道上的客流、照明和店前设施。人物、车辆和镜头位置会有变化。">棕榈道夜景</button></div>
+      <div class="pair" style="--split:42%"><img id="newer" loading="lazy" alt="当前版本"><img id="older" loading="lazy" alt="开发中画面">
+      <span class="tag">较早版本</span><span class="tag right">当前版本</span><span class="seam"></span>
+      <input aria-label="左侧较早版本占比" type="range" id="split" value="42" min="0" max="100"></div>
+      <div class="detail-note"><span id="why" aria-live="polite"></span><span><a id="past" target="_blank" rel="noopener">早期原图 ↗</a>　<a id="now" target="_blank" rel="noopener">本版原图 ↗</a></span></div></section>
+<section id="part07"><header><span class="index">07 / 迭代</span><h2>开发过程中的原始帧</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="83">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="第一次运行" src="Progress/FirstLight.webp"><i>↗</i></span>
+             <strong>第一次运行</strong><span class="detail">角色和车身陷在暗部。</span></button><button class="frame" type="button" data-shot="84">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="调整曝光" src="Progress/AfterRain.webp"><i>↗</i></span>
+             <strong>调整曝光</strong><span class="detail">找回轮廓和车身底色。</span></button><button class="frame" type="button" data-shot="85">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="反射测试" src="Progress/Reflections.webp"><i>↗</i></span>
+             <strong>反射测试</strong><span class="detail">首轮硬件光追效果。</span></button><button class="frame" type="button" data-shot="86">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="早期海岸" src="Progress/BareHarbor.webp"><i>↗</i></span>
+             <strong>早期海岸</strong><span class="detail">H2 和盐厂建成以前的水岸。</span></button><button class="frame" type="button" data-shot="87">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="轨道测试" src="Progress/BlackTrack.webp"><i>↗</i></span>
+             <strong>轨道测试</strong><span class="detail">爬坡时导轨消失的旧版本。</span></button><button class="frame" type="button" data-shot="88">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="露台测试" src="Progress/BareDeck.webp"><i>↗</i></span>
+             <strong>露台测试</strong><span class="detail">家具、花池和访客加入之前。</span></button><button class="frame" type="button" data-shot="89">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="城边街道" src="Progress/Underpass.webp"><i>↗</i></span>
+             <strong>城边街道</strong><span class="detail">影院落成前的重复店面。</span></button><button class="frame" type="button" data-shot="90">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="夜航测试" src="Progress/DimPad.webp"><i>↗</i></span>
+             <strong>夜航测试</strong><span class="detail">补光前，飞行器机鼻和舱盖在暗部连成一片。</span></button><button class="frame" type="button" data-shot="91">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="远景测试" src="Progress/Washout.webp"><i>↗</i></span>
+             <strong>远景测试</strong><span class="detail">减少白昼雾层之前的市中心。</span></button><button class="frame" type="button" data-shot="92">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="灯河初版" src="Progress/BeforeCarp.webp"><i>↗</i></span>
+             <strong>灯河初版</strong><span class="detail">植树、架起锦鲤和茶棚之前的沿河步道。</span></button><button class="frame" type="button" data-shot="93">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="拓宽之前" src="Progress/BeforeSunport.webp"><i>↗</i></span>
+             <strong>拓宽之前</strong><span class="detail">日照下的旧街道。</span></button><button class="frame" type="button" data-shot="94">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="晴港初版" src="Progress/FirstPalm.webp"><i>↗</i></span>
+             <strong>晴港初版</strong><span class="detail">指路牌挡住街道中轴，行人的衣装也很接近。</span></button><button class="frame" type="button" data-shot="95">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="晴港夜景" src="Progress/UnlitWalk.webp"><i>↗</i></span>
+             <strong>晴港夜景</strong><span class="detail">加装步道灯和补充沿街生活细节之前。</span></button><button class="frame" type="button" data-shot="96">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="起飞视角" src="Progress/BeforeLift.webp"><i>↗</i></span>
+             <strong>起飞视角</strong><span class="detail">增加空中阅览室前的酒店外墙。</span></button><button class="frame" type="button" data-shot="97">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="早期装置" src="Progress/OldFlightLine.webp"><i>↗</i></span>
+             <strong>早期装置</strong><span class="detail">金鸟被轨道挡住。</span></button></div></section>
+</main>
+<footer><span>Nightfall &nbsp; / &nbsp; Lumen Reach</span><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="viewer" aria-labelledby="title"><div class="stage">
+<div class="tools"><span id="count"></span><div><button id="prev" type="button" aria-label="Previous frame">←</button><button id="next" type="button" aria-label="Next frame">→</button><button id="close" type="button">关闭 ×</button></div></div>
+<img id="photo" alt=""><div class="caption"><div><h3 id="title"></h3><p class="detail" id="caption"></p></div><a id="source" target="_blank" rel="noopener">打开原图 ↗</a></div></div></dialog>
+<script>
+const frames=[{"src": "Sunbreak/PalmLine.webp", "name": "棕榈道西口", "caption": "步行时按 J 来到晴港，沿砖铺步道往东走。", "width": 2560, "height": 1440}, {"src": "Sunbreak/HighBank.webp", "name": "高架回环", "caption": "俯看街道两侧的天桥怎样穿过高架下方。", "width": 2560, "height": 1440}, {"src": "Sunbreak/Jetway.webp", "name": "立交下的十字路口", "caption": "从人行横道望向跨街桥。", "width": 2560, "height": 1440}, {"src": "Sunbreak/PalmWalk.webp", "name": "沿街向东", "caption": "棕榈树、停靠点和商场分列两侧。", "width": 2560, "height": 1440}, {"src": "Sunbreak/Sol.webp", "name": "晨曲广场", "caption": "商场入口的铜环围绕一枚瓷芯。", "width": 2560, "height": 1440}, {"src": "Sunbreak/FerryBikes.webp", "name": "短途接驳", "caption": "路缘留给单车，主步道从内侧穿过。", "width": 2560, "height": 1440}, {"src": "Sunbreak/SolAtrium.webp", "name": "小苍兰", "caption": "旅馆对面的花店和陈列窗。", "width": 2560, "height": 1440}, {"src": "Sunbreak/PetrelKiosk.webp", "name": "接驳航线", "caption": "停机坪入口的抵达时刻表。", "width": 2560, "height": 1440}, {"src": "Sunbreak/KasumiDoor.webp", "name": "霞庭酒店", "caption": "顺着垂直店招找到接待处。", "width": 2560, "height": 1440}, {"src": "Sunbreak/PetrelPark.webp", "name": "海燕停机坪", "caption": "走近驾驶舱，按 E 登机。", "width": 2560, "height": 1440}, {"src": "Sunbreak/ShoreLoop.webp", "name": "海岸回环", "caption": "上层桥面从两座塔楼之间折回。", "width": 2560, "height": 1440}, {"src": "Sunbreak/AirLanes.webp", "name": "双层廊道", "caption": "透过轨道和连廊看东面的高层街区。", "width": 2560, "height": 1440}, {"src": "Sunbreak/Sunspire.webp", "name": "云端套房", "caption": "从塔群之间抬头看空中会所。", "width": 2560, "height": 1440}, {"src": "Sunbreak/Sundown.webp", "name": "城市全景", "caption": "从西南上空看塔群的高低变化。", "width": 2560, "height": 1440}, {"src": "Final/PetrelPark.webp", "name": "夜航坪", "caption": "侧灯和地灯照出机鼻与起落架。", "width": 2560, "height": 1440}, {"src": "Flight/Boarding.webp", "name": "准备登机", "caption": "停机坪上的第三人称视角。", "width": 2560, "height": 1440}, {"src": "Flight/Petrel.webp", "name": "四涵道升力", "caption": "按住空格垂直起飞。先升高，再给前推力。", "width": 2560, "height": 1440}, {"src": "Flight/Takeoff.webp", "name": "离地", "caption": "先看前方楼面，再选择穿行高度。", "width": 2560, "height": 1440}, {"src": "Flight/Overflight.webp", "name": "越过屋顶", "caption": "机尾跟随视角。", "width": 2560, "height": 1440}, {"src": "Flight/PetrelBank.webp", "name": "转弯", "caption": "用 A 和 D 改变航向，用 B 刹停。", "width": 2560, "height": 1440}, {"src": "Flight/Canopy.webp", "name": "座舱", "caption": "按 V 切换。按 E 沿原航迹自动返航。", "width": 2560, "height": 1440}, {"src": "Final/Arrival.webp", "name": "南拱廊", "caption": "UE 默认出生点。白色 Keel 04 停在右手边。", "width": 2560, "height": 1440}, {"src": "Final/SilkRun.webp", "name": "商业主街", "caption": "同一条路上串联了剧场、商店和交通站。", "width": 2560, "height": 1440}, {"src": "Final/Gloria.webp", "name": "弧幕路口", "caption": "雨夜的转角大屏与临街橱窗。", "width": 2560, "height": 1440}, {"src": "Final/TideEye.webp", "name": "街道轴线", "caption": "从有轨交通下方望向剧场和展翼装置。", "width": 2560, "height": 1440}, {"src": "Final/Suzaku.webp", "name": "金羽", "caption": "鳞片状金属翼在两组曲面广告之间展开。", "width": 2560, "height": 1440}, {"src": "Final/Crossing.webp", "name": "百货转角", "caption": "从人行道看二层连桥的下沿。", "width": 2560, "height": 1440}, {"src": "Final/Empress.webp", "name": "店前树池", "caption": "立招、树影与商铺入口。", "width": 2560, "height": 1440}, {"src": "Final/Market.webp", "name": "八十七码头", "caption": "走进灯笼下的有顶市集。", "width": 2560, "height": 1440}, {"src": "Final/Stall.webp", "name": "摊前", "caption": "食品柜台和备餐台。", "width": 2560, "height": 1440}, {"src": "Final/DomePaper.webp", "name": "纸穹书店", "caption": "书店入口连着贯穿整个街区的拱廊。", "width": 2560, "height": 1440}, {"src": "Final/Amber.webp", "name": "琥珀中庭", "caption": "折纸穹顶下的莲池。", "width": 2560, "height": 1440}, {"src": "Final/Listening.webp", "name": "试听室", "caption": "从唱片柜回望中庭。", "width": 2560, "height": 1440}, {"src": "Final/OpenBooks.webp", "name": "水庭", "caption": "近处的铜边水面映着纸灯。", "width": 2560, "height": 1440}, {"src": "Final/Honey.webp", "name": "制琴铺", "caption": "木质橱窗和隔壁的冷色陈列柜。", "width": 2560, "height": 1440}, {"src": "Final/Music.webp", "name": "风弦码头", "caption": "湾边沿街的音乐装置。", "width": 2560, "height": 1440}, {"src": "Final/TeaWalk.webp", "name": "枇杷茶", "caption": "柜台背后的茶罐和向街的取餐口。", "width": 2560, "height": 1440}, {"src": "Final/PalmWalk.webp", "name": "夜里的棕榈道", "caption": "对照晴港白天的步行路线。", "width": 2560, "height": 1440}, {"src": "Final/Panorama.webp", "name": "入夜的港湾", "caption": "从水面上方看市中心。", "width": 2560, "height": 1440}, {"src": "Final/Aerial.webp", "name": "中央街区", "caption": "商业街、裙楼和轨道的相对位置。", "width": 2560, "height": 1440}, {"src": "Final/Dial.webp", "name": "市民日晷", "caption": "椭圆广场上的环形表盘。", "width": 2560, "height": 1440}, {"src": "Final/FlowerHall.webp", "name": "兰花交易厅", "caption": "从铜阶街的入口望向花市。", "width": 2560, "height": 1440}, {"src": "Final/SpringFront.webp", "name": "火山泉", "caption": "环形步道穿过温泉区。", "width": 2560, "height": 1440}, {"src": "Final/Selene.webp", "name": "潮汐博物馆", "caption": "从港边入口进入展厅。", "width": 2560, "height": 1440}, {"src": "Final/Solstice.webp", "name": "至日影院", "caption": "沿檐下的灯走过售票窗。", "width": 2560, "height": 1440}, {"src": "Final/GrandOrgan.webp", "name": "玻璃管风琴", "caption": "海湾音乐厅的主轴。", "width": 2560, "height": 1440}, {"src": "Final/Liner.webp", "name": "极光船厅", "caption": "退役客轮的船艏保留在候船大厅里。", "width": 2560, "height": 1440}, {"src": "Final/Exchange.webp", "name": "月井", "caption": "北交易所的悬浮水母。", "width": 2560, "height": 1440}, {"src": "Final/CurrentBar.webp", "name": "观景台咖啡馆", "caption": "从交易所乘升降梯上来。", "width": 2560, "height": 1440}, {"src": "Final/KiteFront.webp", "name": "引航员会馆", "caption": "西岬市场与航海展厅共用门廊。", "width": 2560, "height": 1440}, {"src": "Final/Tidemark.webp", "name": "水产拍卖厅", "caption": "清晨交易用的分拣区。", "width": 2560, "height": 1440}, {"src": "Final/PortSamphire.webp", "name": "早市早餐铺", "caption": "港边的餐柜。", "width": 2560, "height": 1440}, {"src": "Final/PortWorkroom.webp", "name": "印铺", "caption": "港口街巷中的小店。", "width": 2560, "height": 1440}, {"src": "Final/Mast.webp", "name": "帆具陈列", "caption": "会馆外沿的桅杆与索具。", "width": 2560, "height": 1440}, {"src": "Final/PaperBridge.webp", "name": "纸桥", "caption": "运河两岸之间的木构廊桥。", "width": 2560, "height": 1440}, {"src": "Sunbreak/WindingRoad.webp", "name": "灯河日景", "caption": "枫树和座椅沿水岸展开，步道从花槽之间穿过。", "width": 2560, "height": 1440}, {"src": "Final/WindingRoad.webp", "name": "灯河", "caption": "沿河岸弯曲的车行路。", "width": 2560, "height": 1440}, {"src": "Sunbreak/Koinobori.webp", "name": "锦鲤门", "caption": "河岸的风筝用三道弧形缆索悬挂。", "width": 2560, "height": 1440}, {"src": "Final/PaperKoi.webp", "name": "纸鲤", "caption": "纸面的接缝和铜丝骨架在河面上方亮起。", "width": 2560, "height": 1440}, {"src": "Sunbreak/CedarWood.webp", "name": "青窑", "caption": "靠近柜台看釉色和分层陈列的陶瓶。", "width": 2560, "height": 1440}, {"src": "Final/TeaStall.webp", "name": "枫下小铺", "caption": "摊位朝着沿河街道开窗。", "width": 2560, "height": 1440}, {"src": "Final/MoonKiln.webp", "name": "月窑", "caption": "瓷器作坊沿着灯河开窗。", "width": 2560, "height": 1440}, {"src": "Final/Portico.webp", "name": "蝠鲼商廊", "caption": "北岸的层叠步廊。", "width": 2560, "height": 1440}, {"src": "Final/Wedge.webp", "name": "东侧三角街口", "caption": "两条道路在钟楼前斜交。", "width": 2560, "height": 1440}, {"src": "Final/AfterNine.webp", "name": "九点以后", "caption": "转角小铺的夜间门面。", "width": 2560, "height": 1440}, {"src": "Final/WinterGarden.webp", "name": "冬园", "caption": "横跨高架的观景温室。", "width": 2560, "height": 1440}, {"src": "Final/Driving.webp", "name": "追车", "caption": "按 E 进入出生点旁的车。", "width": 2560, "height": 1440}, {"src": "Final/Cockpit.webp", "name": "驾驶位", "caption": "V 切换车内视角。雨天有前挡雨刷。", "width": 2560, "height": 1440}, {"src": "Final/Map.webp", "name": "全城导航", "caption": "M 打开地图。方向键切换目的地。", "width": 2560, "height": 1440}, {"src": "Final/Nacre.webp", "name": "珠母门", "caption": "走 E1 高架通过温室下方。", "width": 2560, "height": 1440}, {"src": "Final/Express.webp", "name": "东西高架", "caption": "E1 穿过主商业区。", "width": 2560, "height": 1440}, {"src": "Final/SoundCurve.webp", "name": "环湾西弯", "caption": "驶上 H2 的西侧弯道。", "width": 1920, "height": 1080}, {"src": "Final/SoundSpan.webp", "name": "越过港湾", "caption": "从拱肋下方通过。", "width": 1920, "height": 1080}, {"src": "Final/LarkCab.webp", "name": "北行列车", "caption": "从前舱看沿线高楼。", "width": 1920, "height": 1080}, {"src": "Final/SkyCab.webp", "name": "观景电梯", "caption": "从北交易所上升到公共露台。", "width": 1920, "height": 1080}, {"src": "Final/Skimmer.webp", "name": "港湾飞艇", "caption": "高处的公共航线。", "width": 2560, "height": 1440}, {"src": "Dawn/Arrival.webp", "name": "朝阳", "caption": "在出生点按一次 T。", "width": 2560, "height": 1440}, {"src": "Sunbreak/Panorama.webp", "name": "白昼的海湾", "caption": "从海面上方看建筑群的纵深。", "width": 2560, "height": 1440}, {"src": "Dawn/Panorama.webp", "name": "拂晓", "caption": "暖光落在临水建筑上。", "width": 2560, "height": 1440}, {"src": "Dawn/Approach.webp", "name": "跨海桥", "caption": "日出时的东侧入口。", "width": 2560, "height": 1440}, {"src": "Monsoon/Avenue.webp", "name": "多云", "caption": "阴天的南拱廊。", "width": 2560, "height": 1440}, {"src": "Sunbreak/Station.webp", "name": "日间车站", "caption": "高架和岸边码头。", "width": 2560, "height": 1440}, {"src": "Sunbreak/Bow.webp", "name": "海湾另一侧", "caption": "远处的结构轮廓。", "width": 2560, "height": 1440}, {"src": "Progress/FirstLight.webp", "name": "第一次运行", "caption": "角色和车身陷在暗部。", "width": 1600, "height": 900}, {"src": "Progress/AfterRain.webp", "name": "调整曝光", "caption": "找回轮廓和车身底色。", "width": 1600, "height": 900}, {"src": "Progress/Reflections.webp", "name": "反射测试", "caption": "首轮硬件光追效果。", "width": 1600, "height": 900}, {"src": "Progress/BareHarbor.webp", "name": "早期海岸", "caption": "H2 和盐厂建成以前的水岸。", "width": 1600, "height": 900}, {"src": "Progress/BlackTrack.webp", "name": "轨道测试", "caption": "爬坡时导轨消失的旧版本。", "width": 1600, "height": 900}, {"src": "Progress/BareDeck.webp", "name": "露台测试", "caption": "家具、花池和访客加入之前。", "width": 1600, "height": 900}, {"src": "Progress/Underpass.webp", "name": "城边街道", "caption": "影院落成前的重复店面。", "width": 1920, "height": 1080}, {"src": "Progress/DimPad.webp", "name": "夜航测试", "caption": "补光前，飞行器机鼻和舱盖在暗部连成一片。", "width": 1920, "height": 1080}, {"src": "Progress/Washout.webp", "name": "远景测试", "caption": "减少白昼雾层之前的市中心。", "width": 1920, "height": 1080}, {"src": "Progress/BeforeCarp.webp", "name": "灯河初版", "caption": "植树、架起锦鲤和茶棚之前的沿河步道。", "width": 1920, "height": 1080}, {"src": "Progress/BeforeSunport.webp", "name": "拓宽之前", "caption": "日照下的旧街道。", "width": 1920, "height": 1080}, {"src": "Progress/FirstPalm.webp", "name": "晴港初版", "caption": "指路牌挡住街道中轴，行人的衣装也很接近。", "width": 1920, "height": 1080}, {"src": "Progress/UnlitWalk.webp", "name": "晴港夜景", "caption": "加装步道灯和补充沿街生活细节之前。", "width": 1920, "height": 1080}, {"src": "Progress/BeforeLift.webp", "name": "起飞视角", "caption": "增加空中阅览室前的酒店外墙。", "width": 1920, "height": 1080}, {"src": "Progress/OldFlightLine.webp", "name": "早期装置", "caption": "金鸟被轨道挡住。", "width": 1920, "height": 1080}];
+const reels=Array.from(document.querySelectorAll('[data-reel]')), screenEl=document.getElementById('screen');
+function choose(btn,play){
+  reels.forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));
+  screenEl.pause();
+  screenEl.src=btn.dataset.reel;
+  screenEl.poster=btn.dataset.cover;
+  if(play)screenEl.play().catch(()=>{});
+}
+if(reels.length)choose(reels[0],false);
+reels.forEach(x=>x.onclick=()=>choose(x,true));
+const el=k=>document.getElementById(k),viewer=el("viewer");
+const places=Array.from(document.querySelectorAll('[data-goal]'));
+if(places.length){
+  const place=el('place');
+  function visit(idx){
+    const btn=places[idx],f=frames[Number(btn.dataset.i)];
+    place.selectedIndex=idx;
+    places.forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+    el('front').src=f.src;el('front').alt=f.name;
+    el('stop').textContent=f.caption;el('goal').textContent=btn.dataset.goal;
+    el('street').onclick=()=>show(Number(btn.dataset.i));
+  }
+  places.forEach((btn,idx)=>btn.onclick=()=>visit(idx));
+  place.onchange=()=>visit(place.selectedIndex);
+  visit(0);
+}
+const pairs=Array.from(document.querySelectorAll('[data-before]'));
+if(pairs.length){
+  const split=el('split'), update=()=>split.parentElement.style.setProperty('--split',split.value+'%');
+  split.oninput=update;
+  function setPair(btn){
+    for(const b of pairs)b.setAttribute('aria-pressed',b===btn?'true':'false');
+    el('past').href=el('older').src=btn.dataset.before;
+    el('now').href=el('newer').src=btn.dataset.after;
+    el('why').textContent=btn.dataset.note;
+    if(Number(split.value)<5 || Number(split.value)>95)split.value=42;
+    update();
+  }
+  for(const b of pairs)b.onclick=()=>setPair(b);
+  setPair(pairs[0]);
+}
+let position=0;
+function show(index){
+  position=(index+frames.length)%frames.length;
+  const f=frames[position];
+  el('photo').src=f.src;el('photo').alt=f.name;
+  el('count').textContent=String(position+1).padStart(2,"0")+" / "+frames.length+"   ·   "+f.width+" × "+f.height;
+  el('source').href=f.src;el('title').textContent=f.name;el('caption').textContent=f.caption;
+  if(!viewer.open) {document.querySelector('video')?.pause();viewer.showModal();document.body.style.overflow="hidden";}
+}
+document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>show(Number(b.dataset.shot)));
+el('prev').onclick=()=>show(position-1);el('next').onclick=()=>show(position+1);
+el('close').onclick=()=>viewer.close();viewer.onclose=()=>document.body.style.overflow="";
+viewer.onkeydown=e=>{if(e.key==='ArrowRight')show(position+1);if(e.key==='ArrowLeft')show(position-1);};
+</script>
+</body>
+</html>

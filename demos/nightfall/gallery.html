@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜航 · 流明港 54</title>
+<link rel="stylesheet" href="nightfall.css">
+<script>if(location.search==="?embed")document.documentElement.className="embed"</script><style>.embed body{padding:0;background:#0b1116}.embed nav,.embed header,.embed footer{display:none}.embed main{margin:0}</style></head>
+<body>
+<nav><span><b>NIGHTFALL</b>　/　LUMEN REACH</span><a target="_top" href="index.html#gallery">返回项目</a></nav>
+<header>
+<div><h1>流明港　<i>夜航</i></h1><small>JADE BAY　/　NIGHTFALL 54</small></div>
+<p>按 <kbd>K</kbd> 到跨街观景廊，<kbd>E</kbd> 乘梯，<kbd>V</kbd> 切换视角。<br>按 <kbd>N</kbd> 接取摄影委托，<kbd>P</kbd> 拍摄，按住 <kbd>O</kbd> 看相册。</p>
+</header>
+<main>
+<div id="viewer">
+<figure><a id="raw" target="_blank" rel="noopener" draggable="false"><img id="image" draggable="false" alt=""></a><video id="movie" controls playsinline preload="none" poster="Final54/Avenue.webp" src="tour.mp4" hidden></video><span id="tag" hidden>原版　/　同机位</span><div id="split" hidden><img id="base" alt=""><i></i></div></figure>
+<label id="slider" hidden><span>原版</span><input id="wipe" type="range" min="0" max="100" value="0" aria-label="拖动显示原版画面"><span><b>新版</b>　拖动对比</span></label>
+<section class="row" id="info" aria-live="polite"><div><h2 id="title"></h2><p id="copy"></p></div><button id="compare" aria-pressed="false" hidden>查看原版</button></section>
+</div>
+<aside id="group"><div class="row" id="bar"><button id="prev" aria-label="上一张">←</button><span id="count"></span><button id="next" aria-label="下一张">→</button></div><div id="list" aria-label="实机画面"></div></aside>
+</main>
+<footer><span>UE 5.8　/　Windows 打包版　·　1080p 与 1440p 实机采集　·　点击查看原图，拖动对比，左右方向键切换</span><a href="tour.mp4">播放夜航短片 ↗</a></footer>
+<script>
+const photos=[
+["南街入口","Arrival","第一眼，雨后的南街","香槟色的檐灯落在路沿，冷色的投影沿街心延伸。右边是玩家的 Keel 04。","Arrival"],
+["街口仰视","Avenue","朱雀楼与知秋茶室","朱雀楼下的檐口改用暖白洗墙，茶室和南方电台换成偏蓝的灯。路口保留朱色巨幕和青蓝的水母。","Avenue"],
+["高空航路","FlightPath","越过流明港","先看左下方的低楼，再看行星投影后方。两片红雾改成了压低亮度的钢蓝和蓝紫。远处增加了成组窗光和屋顶轮廓。","FlightPath"],
+["夜航短片","","从雨夜街头到空中客厅","前段由程序驱动玩家上车和行驶，随后切换到街边、廊桥和住宅的引擎内运镜。按固定步长录制，影片播放速度不代表实时帧率。"],
+["驾驶视角","Play54/Driving","驶入南街","尾灯和街面的红色倒影保留了明暗差异。白车旁按 E 上车，V 切换驾驶舱。"],
+["低空起飞","Play54/Takeoff","海燕离开停机坪","步行时按 Q 登机，空格上升，Ctrl 下降。"],
+["高空转弯","Play54/PetrelBank","绕过港湾塔楼","这是玩家飞行时的跟随视角，画面下方可以查看速度与高度。"],
+["座舱","Play54/Canopy","穿过水母投影前的航线","飞行时按 V 切入座舱。航线上的飞行器和港口上空的水母仍在移动。"],
+["唱片街","Gem54/RecordRow","夜间营业","悬挑的黑胶唱片和茶盏分别标识唱片行与茶室，沿人行道走过去能看见侧面支架和接线。"],
+["南街西段","NeonRow","檐下的小店","花瓣灯牌下是暗色金属和暖黄橱窗。一排玻璃从店面一直延伸到下一个街角。"],
+["橱窗","DomeShop","沿玻璃细看","柜底的通风口、铰接灯箱和陈列瓶罐给人行道边缘补上近距离细节。"],
+["试听橱窗","Gem54/VinylWindow","唱片行的街边试听台","走到店门口，可以看到双单元音箱、试听面板、唱片封套和旁边的门禁。"],
+["唱片厅","Listening","从试听台到主厅","暖色挂灯照着唱片封套。沿中间通道可以走到展柜和尽头的圆厅。"],
+["放映前","Kiosk","东湾电影院","从收银台看过去，纸盒、爆米花和后墙的罐装饮料都用了电影院自己的包装。"],
+["电梯口","JadeDoor","从街面进入翡翠湾","把檐灯移到侧边，移开邻店侵入门框的桌椅。靠近双箭头按 E 到上层。","JadeDoor"],
+["街上仰望","TideEye","从下方看这座桥","翡翠湾的标识靠边悬挂，中段是能走到的观景窗。","TideEye"],
+["廊桥外墙","ArcadeGlass","移开压在玻璃上的高光","先看窗框中间的白色反光，再拖动滑杆。廊桥内的木饰面和远处的招牌可以透过玻璃看见。","ArcadeGlass"],
+["空中廊桥","Gem54/JadeInside","翡翠湾的观景层","按 K 到街边电梯口，E 上楼。脚下是深色地面和金属嵌线，两侧能看见同一条路的两个方向。"],
+["东窗","Gem54/JadeFire","望向火鸟","观景跨中只在窗脚和窗顶保留有色玻璃，消除视线中央的竖框。"],
+["西窗","JadeSunrise","反方向的水母","回看刚才走过的商街，招牌下方仍有经过的车辆。"],
+["剧院街","Gorge","不同密度的灯牌","横梁给远处的全息投影留出视线，檐灯在近处照亮人行道。","Gorge"],
+["近景人物","PalmTalk","路灯下的两个人","在候车点近看两种外套的剪裁、衣料和配饰。"],
+["棕榈大道","PalmLine","沿环线走进剧院区","高架下的阴影、候车的行人、沿街灯带和上空的大型水母同处一条视线。","PalmLine"],
+["轨道窗景","Gem54/Monorail","从塔楼之间看过去","近处的窗光、设备层和外部斜撑，与远处的发光轨道交错。"],
+["行星投影","SkyTide","从两座塔楼之间看出去","两侧的玻璃幕墙和中间的悬浮行星处在不同距离。沿航线移动时能看到遮挡关系变化。"],
+["飞越港湾","Gem54/FlightPath","航路 · 1440p","关闭光追，在 2560 × 1440 分辨率下以 100% 比例渲染。点击查看原图。"],
+["南街细节","Gem54/Arrival","南街 · 1440p","查看原尺寸的背包缝线、茶室标牌和湿路颗粒。不同批次的行人、飞行器与投影位置会改变。"],
+["高架","HighBank","悬在商业街上方的弯道","从楼顶向下看，车道灯沿曲线转入街巷。","HighBank"],
+["港湾全景","Panorama","隔着水面望向市中心","低处留出暗面，让水边的投影和远处塔冠能分开读。","Panorama"],
+["航拍","Cascade","从高空看港区","近处能分辨塔冠与屋顶设备，越过投影，远岸建筑逐渐隐入蓝紫色的夜雾。"],
+["天台","Gem54/Meridian","子午环","云栖 52 上方的新观测环。沿着外圈，细窄的光带标记观测设施的边缘。"],
+["云栖 52","AerieWide","回家看夜景","步行时按 I 到私宅电梯，按 E 上楼。靠窗一侧保留完整视野，楼梯在玄关一侧。","AerieWide"],
+["转角窗","Gem54/AerieWindowL","从下沉客厅望向港口","落地窗在转角相接，弧梯退到玄关。从客厅里可以看到港口的水母投影和远方的塔群。"],
+["弧梯","AerieSpiral","转向二楼","从书架旁沿弧形踏步走到二楼，再回头看挑空客厅。"],
+["二楼回望","Play54/UpperLanding","起居室上方","沿楼梯上到二层回廊，低头能看到沙发和玻璃边的灯。"],
+["摄影委托","Prints54/Brief","夜班摄影师","按 N 开始。依次从街口、翡翠湾与住宅拍摄三个画面。构图对准目标后按 P。"],
+["相册","Prints54/Contact","同一座城的三个高度","按住 O 浏览本次拍到的照片。每张原图另存为 PNG。"],
+["晴天南街","Sun54/Arrival","晴天 · 同一个街口","按 T 轮换时段。晴天缩减了浅色路面的反射补光，调整了阴影和阳光之间的亮度差。","Arrival"],
+["晴天塔群","Sun54/FlightPath","晴天 · 远近塔楼","航线和楼群位置与入夜后相同。远近层次来自楼体、雾和光照。","FlightPath"],
+["白昼客厅","Sun54/AerieWide","晴天 · 云栖 52","通过同一扇转角窗看晴天的天际线。","AerieWide"]
+]
+</script>
+<script src="nightfall.js"></script>
+</body>
+</html>
+
+

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月冠 · 流明港夜游</title>
+<style>
+*{box-sizing:border-box}body{background:#0a1016;color:#e7f0f6;font:15px/1.6 "Segoe UI","Microsoft Yahei",sans-serif;margin:0}main{width:min(1580px,94%);margin:auto}header,nav,.tools,.group,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between;padding:22px 0}header{border-bottom:1px solid #314151}b,small{font:600 12px/1.6 Consolas,monospace;letter-spacing:.13em;color:#8bd8cb}b{color:#ffe1b5}a{color:#9ae0d5;text-decoration:none}a:hover{text-decoration:underline}h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,46px);font-weight:520;line-height:1.25;letter-spacing:.04em}h2{font-weight:550;font-size:22px;padding:24px 0 14px}p,footer{color:#a6b8ca}.intro{margin:22px 0 19px;display:flex;align-items:end;gap:18px;justify-content:space-between;flex-wrap:wrap}.intro p{max-width:650px}nav{gap:7px;margin-bottom:12px}button{border:1px solid #334457;color:#c7d7e6;background:#111d28;font:inherit;padding:7px 15px;cursor:pointer;border-radius:4px}button:hover{background:#243744}button[aria-pressed=true]{background:#a1e1d4;color:#0a141b;border-color:transparent;font-weight:bold}figure{margin:0;position:relative;background:#14202b;aspect-ratio:16/9;overflow:hidden;border-radius:5px;--cut:0%}figure img{position:absolute;inset:0;width:100%;height:100%;user-select:none}#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}#divider{height:100%;width:2px;position:absolute;top:0;left:var(--cut);background:white;filter:drop-shadow(0 0 4px #000)}.tools{justify-content:space-between;padding:14px 0;border-bottom:1px solid #314151}.group{gap:7px}input{accent-color:#94e9d4;width:clamp(120px,24vw,560px)}#title{font-size:18px;font-weight:600}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px 14px}.cards a{display:block;color:#d9e3ef}.cards img{background:#14202b;display:block;width:100%;aspect-ratio:16/9;margin-bottom:7px;border-radius:4px;object-fit:cover}.cards a:hover img{outline:1px solid #95e4d6}footer{margin:22px 0;border-top:1px solid #314151}.cards small{display:block;font-size:10px}#position{font-variant-numeric:tabular-nums;min-width:28px}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ede0ad}@media(max-width:720px){header,footer{padding:14px 0}nav{gap:5px}button{padding:6px 10px}body{font-size:14px}.tools{gap:9px}.intro{gap:9px}}
+
+.feature{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(275px,1fr);gap:clamp(20px,3vw,56px);align-items:center;margin:28px 0 45px}.feature video{width:100%;aspect-ratio:16/9;background:#101c24;border-radius:6px;display:block}.feature h1{margin:12px 0}.feature p{margin:12px 0 18px}.feature strong{font-weight:550;color:#f6c796}.feature a{display:inline-block;border-bottom:1px solid #376568}.feature a:hover{text-decoration:none;border-color:currentColor}.feature small{letter-spacing:.16em}.intro{border-top:1px solid #314151;padding-top:22px}kbd{padding:0 5px;color:#d3f3ef;border:1px solid #436369;border-radius:3px;font:14px Consolas,sans-serif}
+@media(max-width:890px){.feature{grid-template-columns:1fr;margin-bottom:18px}.feature video{grid-row:1}}
+#vertical img{aspect-ratio:3/4}.takes{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 16px}.takes button{padding:5px 9px;font-size:14px}.takes button span{font:12px Consolas,monospace;opacity:.8;margin-right:6px}.takes button[aria-current=true]{border-color:#8fd9d3;background:#17343a;color:#c5fff5}#legend{margin-bottom:5px;display:block}#shot{font-size:13px;color:#9aadb9}
+</style>
+<main>
+<a style="display:block;padding:12px;color:#97e4d5;font:14px system-ui" href="../index.html#archive">← Project Nightfall · 返回作品</a><header><b>NIGHTFALL &nbsp; / &nbsp; LUMEN REACH</b><small>UE 5.8 &nbsp; · &nbsp; WINDOWS &nbsp; / &nbsp; 45</small></header>
+<section class="feature">
+<video src="MoonCrown45.mp4" poster="Crossing45/LowPass.webp" controls loop playsinline preload="metadata" aria-label="流明港月冠水母实机短片"></video>
+<div><small>MOON CROWN &nbsp; / &nbsp; 01</small>
+<h1>月冠</h1><strong>流明港 · 雨夜</strong>
+<p>从南拱廊出发，越过巨幕和高架，寻找钟楼上的月冠水母与晴港的环形行星。沿途能看到灯箱换画、塔楼灯光起伏和在楼间穿行的班机。</p>
+<small id="legend">选一个镜头播放</small><div class="takes" id="takes"></div>
+<p>游戏里停稳，按 <kbd>F</kbd> 打开相机。按三次 <kbd>V</kbd> 看主水母，再按两次依次到花店和码头。鼠标滚轮变焦，<kbd>F</kbd> 返回。</p>
+<a href="MoonCrown45.mp4">打开 UE 实录 ↗</a></div></section>
+<h2>穿行楼宇 · 实录原帧</h2><div class="cards" id="flyby"></div>
+<h2>街面到云层</h2><div class="cards" id="moon"></div>
+<div class="intro"><h2>同一座城 · 两个版本</h2><p>拖动滑块，左边是旧版，右边是新版。转弯由相同按键路线驱动，视角略有差异。仰望机位调整了仰角，其余街景和窗户使用固定相机。班机和换画两组来自第 45 版追加低空航线前后。两次拍摄的时间不同。</p></div>
+<nav aria-label="两版实机对照"></nav>
+<figure><img id="current" alt="新版实机"><img id="old" alt="旧版实机"><div id="divider"></div></figure>
+<div class="tools"><div id="title" aria-live="polite"></div><div class="group">
+<button id="before">旧版</button><input id="split" type="range" value="0" aria-label="旧版所占画面比例"><button id="after">新版</button></div>
+<div class="group"><a id="left" target="_blank">旧版原图</a> &nbsp; <a id="right" target="_blank">新版原图 ↗</a></div></div>
+<h2>从人行道抬头</h2><div class="cards" id="vertical"></div>
+<h2>沿空中走廊</h2><div class="cards" id="architecture"></div>
+<h2>回到街上</h2><div class="cards" id="street"></div>
+<footer><span>影片为 UE 独立版以固定步长录制的 996 帧，播放速率为每秒 30 帧。图片均为 UE 游戏帧。相机中可见的室内由视差材质模拟，普通写字楼没有逐层可进入的内部空间。</span><a href="index.html">旧版地图与图集 ↗</a></footer>
+</main>
+<script>
+const entries=[
+ ['南街班机','南街 · 低空班机经过和招牌换画','Night45/HaloRise','South45/HaloRise'],
+ ['巨幕换画','同一块转角屏 · 两次拍摄时的不同画面','Night45/SilkDive','South45/SilkDive'],
+ ['商业街夜色','起点 · 增加纵深与反射','Festival2/Arrival','South45/Arrival'],
+ ['楼群层次','钟楼上空 · 远近分层','Festival2/BlueHour','Night45/BlueHour'],
+ ['转弯','海燕 · 晴天转弯','Flight/PetrelBank','Flight45/PetrelBank'],
+ ['酒店窗户','客房 · 夜间近看','OldGlass/Rooms','Night45/Rooms'],
+ ['仰望','高架下 · 夜间','OldGlass/Updraft','Night45/Updraft'],
+ ['天际线','港湾 · 夜间','OldGlass/Panorama','Night45/Panorama'],
+ ['高架弯道','晴港 · 日间','OldFaces/HighBank','Day45/HighBank'],
+ ['主角','南街 · 日间','OldFaces/Arrival','Day45/Arrival'],
+ ['商业街','商业街 · 夜间','OldGlass/SilkAir','South45/SilkAir']
+];
+const get=id=>document.getElementById(id),figure=document.querySelector("figure"),range=get("split");
+const video=document.querySelector("video"),takes=[[0,"街口低飞"],[148,"月冠"],[326,"港湾"],[456,"高架班机"],[581,"环形行星"],[735,"弧形巨幕"],[850,"俯瞰航线"]];
+takes.forEach(([frame,name])=>{
+ const b=document.createElement("button"),s=document.createElement("span");s.textContent="00:"+String(Math.round(frame/30)).padStart(2,'0');
+ b.append(s,name);b.onclick=()=>{video.currentTime=(frame+.5)/30;video.play().catch(()=>{})};get("takes").appendChild(b)
+});
+function currentTake(){const frame=Math.floor(video.currentTime*30+.01);
+  [...get("takes").children].forEach((b,i)=>b.setAttribute("aria-current",frame>=takes[i][0]&&(!takes[i+1]||frame<takes[i+1][0])))}
+video.addEventListener("timeupdate",currentTake);currentTake();
+function show(value){range.value=value;figure.style.setProperty("--cut",value+"%");get("divider").hidden=value==0||value==100}
+range.oninput=()=>show(range.value);get("before").onclick=()=>show(100);get("after").onclick=()=>show(0);
+function select(i){
+ const [name,title,old,current]=entries[i];get("title").textContent=title;
+ get("old").src=get("left").href=old+".webp";get("current").src=get("right").href=current+".webp";
+ get("old").alt=title+"，旧版";get("current").alt=title+"，新版";
+ document.querySelectorAll("nav button").forEach((el,n)=>el.setAttribute("aria-pressed",i===n));show(0)
+}
+entries.forEach(([name],n)=>{let b=document.createElement("button");b.textContent=name;b.onclick=()=>select(n);document.querySelector("nav").append(b)});
+function gallery(id,items){for(const [path,label] of items){
+ const a=document.createElement("a"),img=document.createElement("img"),tag=document.createElement("small");
+ a.href=img.src=path+".webp";a.target="_blank";img.loading="lazy";img.alt=label;tag.textContent=path.split('/').at(-1).toUpperCase();a.append(img,tag,label);get(id).append(a)
+}}
+gallery("flyby",[
+ ["Crossing45/LowPass","第 40 帧　南街低飞"],["Crossing45/OverBank","第 464 帧　掠过高架"],["Crossing45/GiantSigns","第 847 帧　巨幕之间"],["Crossing45/FlightDeck","第 985 帧　高空俯瞰"]
+]);
+gallery("moon",[
+ ["South45/HaloRise","南街上空的班机"],["South45/SilkDive","双面巨幕"],["South45/RainPrism","雨夜的南拱廊"],["South45/SkyTide","晴港行星与卫星"],
+ ["South45/Luminous","花店上空"],["Night45/Medusa","月冠与钟楼"],["Night45/JellyQuay","江湾夜航"],["Night45/Halo","环线上空"],
+ ["South45/SixRings","环带和高架光轨"],["South45/Monorail","线网与楼层"],["Night45/TwinSigns","电影院前"],["Night45/Spindle","高空长街"],
+ ["Night45/SkyPort","转角房间的视差"],["South45/FlightPath","高空走廊"],["Night45/PalmCross","交汇处"],["Night45/SkyBraid","晴港弯道"]
+]);
+gallery("vertical",[
+ ["Canyon45/HaloRise","南街两侧的广告"],["Canyon45/JellyRise","晴港投影"],["Canyon45/RainPrism","路口的倒影"],["Canyon45/HardRain","朝西回望"],
+ ["Canyon45/Gorge","空桥与连廊"],["Canyon45/SkyTide","旅馆窗外的行星"],["Canyon45/PalmGlass","晴港夜车"],["Canyon45/MirroredSilk","百乐门前"]
+]);
+gallery("architecture",[
+ ["Day45/Armillary","广播塔与星仪"],["Day45/Hourglass","钟楼和酒店"],["Day45/Forma","设计学院"],["Day45/Leeward","外港风翼"],
+ ["Night45/BlueHour","入夜的市中心"],["Night45/Eclat","空中花园"],["Night45/HighBank","高架弯道"],["Flight45/Canopy","海燕座舱"]
+]);
+gallery("street",[
+ ["Day45/PalmLine","棕榈大街"],["Night45/Visitor","行人近景"],["Night45/Vendor","柜台近景"],["South45/Arrival","南街快递员"],
+ ["Flight45/Boarding","登机区"],["Day45/BayGlass","转角幕墙"],["Night45/RillFace","商厦外墙"],["Drive45/Driving","白车驾驶视角"]
+]);select(0);
+</script></html>
+

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>流明港 · 从步道到天际线</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#0b1018;color:#edf2f4;font:16px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;--blue:#87ecdf;--dim:#a6b5c2;--rule:#2b3743}
+main {max-width:1960px;padding:0 3.4vw 30px;margin:auto}
+header,nav,footer,.title,.bar {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header {padding:19px 0;border-bottom:1px solid var(--rule);margin-bottom:22px}
+mark,small,.mono {color:var(--blue);background:none;font:600 12px/1.5 Consolas,monospace;letter-spacing:.11em}
+mark {border-left:6px solid var(--blue);padding:0 14px}
+header a:first-of-type {margin-left:auto}
+a,button {font:inherit;font-size:14px;color:var(--dim);text-decoration:none}
+button {cursor:pointer;border:1px solid transparent;border-radius:4px;background:none;padding:7px 12px}
+button[aria-pressed=true] {background:#183a3b;color:#a4fff3}
+button:hover,a:hover {color:white}
+button:hover {border-color:var(--rule)}
+.title {justify-content:space-between;margin:16px 0}
+h1 {font-weight:600;letter-spacing:.02em;font-size:clamp(23px,2vw,36px);line-height:1.3;margin:0}
+#topics {gap:2px;margin-bottom:22px}
+#topics button {padding:5px 10px;border-radius:0}
+#topics button[aria-pressed=true] {border-bottom:2px solid var(--blue);background:none}
+.pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1vw}
+figure {margin:0}
+figcaption {display:flex;justify-content:space-between;align-items:baseline;color:var(--dim);font-size:14px;margin-bottom:7px;gap:8px}
+figcaption {flex-wrap:wrap} #motion{color:var(--blue);padding:0 8px;line-height:1.45;margin-left:auto} figcaption a {color:var(--blue);white-space:nowrap}
+.frame {display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#06080c}
+.frame img,video {width:100%;height:100%;object-fit:contain;display:block}
+#phone {height:auto;position:absolute;top:50%;transform:translateY(-50%)}
+#left.tall #phone {height:164%;width:auto;left:50%;transform:translate(-50%,-50%)}
+#left.tall {background:#06080c}
+#left.tall:has(#phone:hover) #phone {height:auto;width:100%}
+#fail {position:absolute;top:40%;left:10%;right:10%;color:var(--dim)}
+[hidden]{display:none !important}
+.bar {margin-top:16px;gap:20px;justify-content:space-between}
+#why {font-size:13px;color:var(--dim);flex:1}
+.bar nav{gap:4px}
+.bar button {font-size:20px;line-height:1;padding:6px 14px;border:1px solid var(--rule)}
+.notes {display:grid;grid-template-columns:repeat(3,1fr);gap:3vw;margin:16px 0 22px}
+.notes div {border-top:1px solid var(--rule);padding-top:14px}
+.notes h2 {font-size:14px;margin:0 0 6px;color:var(--blue);font-weight:500}
+.notes div:last-of-type h2 {color:#ffbe90}
+p {margin:0;max-width:40em;color:#d1dce6;font-size:clamp(14px,1.05vw,17px)}
+footer {border-top:1px solid var(--rule);padding-top:16px;font-size:13px;color:var(--dim)}
+footer a {color:var(--blue)}
+@media(max-width:870px) {
+ .pair,.notes {grid-template-columns:minmax(0,1fr);gap:16px}
+ header a:first-of-type {margin-left:0}
+ header {gap:10px;margin:0}
+ mark {width:100%}
+ #topics {flex-wrap:nowrap;overflow:auto;margin-bottom:12px}
+ #topics button {white-space:nowrap}
+ .bar {align-items:center}
+ #why {min-width:170px}
+ #left.tall {aspect-ratio:0.754;max-height:55vh;margin:auto}
+}
+#album {display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,21%);gap:2vw}
+#album h2{font-size:23px;font-weight:500;margin:8px 0}
+#album p{font-size:15px}
+#album p+p {margin-top:15px}
+#album small {font-size:12px}
+#photo {display:block;position:relative;overflow:hidden;cursor:zoom-in;aspect-ratio:16/9;background:#040609;border:0;padding:0;width:100%}
+#photo img {width:100%;display:block}
+#photo.zoom {cursor:zoom-out}
+#photo.zoom img {transform:scale(2);transform-origin:var(--position,50% 50%)}
+#album a{display:inline-block;color:var(--blue);margin-top:15px}
+#album div+div {align-self:center}
+@media(max-width:870px){#album {grid-template-columns:1fr}#album h2{font-size:20px}main{padding-inline:15px}}
+</style>
+<main>
+<a style="display:block;padding:12px;color:#97e4d5;font:14px system-ui" href="../index.html#archive">← Project Nightfall · 返回作品</a><header><mark>NIGHTFALL　 /　 LUMEN REACH　 48</mark><a href="PalmWalk48.mp4">晴港白昼实录 ↗</a><a href="SouthDrive48.mp4">南街驾驶实录 ↗</a><a href="Play48/Driving.webp">车后视角 ↗</a><a href="upgrade.html">月冠档案 ↗</a></header>
+<div class="title"><h1>流明港　从步道到天际线</h1><nav aria-label="对照来源"><button id="inspect">尺度与细节</button><button id="source">参考片段与图片</button><button id="compare">第 45 版与第 48 版</button></nav></div>
+<nav id="topics" aria-label="地点和主题"></nav>
+<div id="album" hidden>
+<button id="photo" aria-label="放大局部，再次点击恢复" aria-pressed="false"><img id="detailview" alt=""></button>
+<div><small id="sub"></small><h2 id="bigtitle"></h2><p id="context"></p><p id="limit"></p><a id="raw" target="_blank" rel="noreferrer">查看完整实拍 ↗</a><br><button id="iteration" hidden aria-pressed="false">查看调整前的实拍</button></div>
+</div>
+<div class="pair" id="pair">
+<figure><figcaption><span id="a"></span><a target="_blank" rel="noreferrer" id="original">打开原件 ↗</a></figcaption>
+<div class="frame" id="left">
+<video id="clip" preload="metadata" playsinline controls muted hidden></video>
+<img id="base" alt="第 45 版 UE 实拍" hidden><img id="phone" alt="本机夜景参考" hidden>
+<div id="fail" hidden>原文件不可用。可切换到版本对照，查看两版 UE 实拍。</div>
+</div></figure>
+<figure><figcaption><span id="b"></span><button hidden id="motion" aria-pressed="false">播放实录</button><a target="_blank" rel="noreferrer" id="full">原图 ↗</a></figcaption>
+<a class="frame" id="link" target="_blank" rel="noreferrer"><img id="current" alt="第 48 版 UE 实拍"></a><div id="live" class="frame" hidden><video id="route" preload="none" playsinline muted controls></video></div></figure>
+</div>
+<div class="bar"><span id="why"></span><nav><small id="counter"></small><button id="prev" aria-label="上一组">←</button><button id="next" aria-label="下一组">→</button></nav></div>
+<section id="notes" class="notes" aria-live="polite">
+<div><h2>参考中值得保留的设计</h2><p id="detail"></p></div>
+<div><h2>流明港现状</h2><p id="work"></p></div>
+<div><h2>仍需打磨</h2><p id="gap"></p></div>
+</section>
+<footer><a href="PalmWalk48.mp4">晴港 · 日间移镜　▶</a><a href="SouthDrive48.mp4">南街 · 夜间驾驶　▶</a>独立版分别按预设机位和脚本输入采集，固定步长影片的播放帧率不代表交互性能。</footer>
+</main>
+<script>
+'use strict';
+const media=null;
+const views=[["晴港步道","Day48/PalmLine","Day45/PalmLine",1.38,"开场时，行人、棕榈投影和弧形高架先后掠过。远处几条斜桥把视线带回街口。","近处用海图罗盘标出步道宽度。隔着候车的人群与车辆，可以看到弯轨、后排横廊和两翼高塔。步道与空中的造型都取材自流明港的航海主题。","近处人物的五官、手势和衣褶还显僵硬。棕榈和高架下的明暗交替也可以更鲜明。"],
+["商场入口","Day48/Hall",null,7.85,"斜向的扶梯连接两层商业空间，踏步有光，抬头能同时读到楼层号和好几家店名。","码头市场能看到灯笼、摊位和连续的招牌。高处的玻璃连桥已经能看到往返的人，但与这个市场仍是分开的空间。","这一项差距最大。先做一个能从街边走上二层、穿过店铺再回到街口的环路，让客流有目的地。"],
+["上车距离","Day48/Arrival","Day45/Arrival",13.02,"蓝色车门向上抬起，角色、门框和座椅的相对位置直接交代了上车动作。","起点白车与角色同框。车头前方可看见新增的翡翠湾连桥。页面上方有南街步行、上车和驾驶实录。","继续细修人物转身、手臂触门和落座时的重心，以及路人面对车辆时的避让反应。"],
+["沿街行驶","Day48/HighBank","Day45/HighBank",21.92,"车辆沿主路前进时，商铺、过街桥和远景大楼以不同速度向外展开。","这里特意把机位抬高，查看街区被弯轨、斜桥和交叉口分成几段。南街和晴港的三条车辆线路增加了班次。","高处看得出有些屋顶和窗格在重复。路面车流仍按预设路线行驶，增加班次并没有解决车辆行为差异。"],
+["剧院街口","Night48/Gorge","South45/Gorge",48.2,"路口标线、横跨建筑的桁架和后排塔楼共同给出尺度。桥的角度和间隔各不相同。","剧院街的斜桥抬到约 33 米，水母在桥下露出。近处由售票台、管线和检修栏交代尺度，右边中层增设了神经光学的竖屏。","右侧二层仍有大片暗窗。需要能看见门厅内的人和陈列，近处路面也缺少磨损、修补和排水痕迹。"],
+["雨街纵深","Night48/HardRain","South45/HardRain",-1,"竖幅里有一条低空飞行器剪影。两侧高楼保留大块暗面，视线顺着零散灯光落到远处蓝雾和路面积水。","南街的近桥、上层管廊和远端高架形成三个高度，招牌倒影被车道分隔。参考原图是竖构图，可点开查看。","上层重复的港名已换掉。画面上方仍需要更宽的暗区来衬出飞行器，路面的积水深浅也值得继续分区。"],
+["设备夹巷","Night48/Gorge","South45/Gorge",-2,"弯管、风箱和遮雨檐挤入街道上半部。桥下的冷雾与小摊的暖灯只照亮局部。","左右立面增加外置管道、抱箍和检修栏。竖招下面有暖光，另一侧的冷光沿店面倾泻。","右侧新增的眼睛灯牌清晰，左侧旅馆牌有部分被管道挡住。管道与墙面的交接还需要配电箱、检修贴花和水痕。"],
+["主屏与街招","Night48/SilkDive","South45/SilkDive",-3,"一个大幅人物广告压住整组小屏。前景的室内梁柱和人物剪影又给屏幕提供了尺度。","从南街上方看两块弧屏和新增横向导视的大小关系。下方车流与全息投影是实际运行场景的一部分。","屏幕内容会轮换。两侧亮度接近时仍会争夺注意力。这里还缺少一个能让玩家隔着玻璃俯视整条街的公共看台。"],
+["立体路口","Night48/MirroredSilk","South45/MirroredSilk",-4,"巨幅竖牌紧贴塔楼，几层跨街结构横向穿过画面。桥下阴影和亮处的斑马线拉开纵深。","绿白色翡翠湾连桥压在近处，远端保留第二道横向结构。这里可以查看车灯、桥底照明和路面反射是否仍然分得清。","已缩短桥上灯牌并给远处的凤凰留出视线。几家店铺上沿过于齐整，广告同时亮起时，街角的人容易被淹没。"],
+["冷暖雨巷","Night48/RainPrism","South45/RainPrism",-5,"竖向暖色广告错开排列，车尾和人群逆着光，近处还可以读到不同深度的积水和磨耗。","看最亮的广告、车灯和路沿的反射能否互相区分，特别留意桥下到路口这段。","人行道边缘缺少低洼积水和修补带。几家店铺也需要更强的室内纵深。"],
+["越过塔群","Night48/FlightPath","South45/FlightPath",-6,"近处飞行器和深色屋顶框住亮街，远景塔群在雨雾里分成几层。个别楼顶的灯光延伸到很高的位置。","新一版在前排塔楼保留暗面，后排建筑按朝向选择照明，并将蓝紫色和暖色光雾分区。点“尺度与细节”里的“远岸”，可以切换调整前后的相同机位。","部分远景楼顶仍有相似的轮廓，设备层的细节也会随距离消失。还需要更有局部变化的低云。"]];
+const album=[
+["潮汐双帆","Night48/TideSails","两座塔之间的夜潮","两侧的弧形骨架高度不同，折面玻璃沿着帆面收窄。暖色灯带和冰蓝刻度衬出中央水母的轮廓。切换试拍可以看到早期的空桁架。","水母会在不同位置出现。这里看的是它和整片塔群的比例。","SailNight46/TideSails"],
+["低空班机","Night48/HighBank","从弯轨上方掠过","近处的班机在拍摄时飞过高架，右侧能看到新增的脉冲竖屏。两排塔楼之间既有交通，也要为飞行器留下空隙。","这是运行中的瞬间。每次从这里经过，班机的位置都可能不同。"],
+["雨街","Night48/RainPrism","雨后第一段街道","放大车尾到斑马线之间的路面，红色反射随路面的颗粒断开。往上看，横向的桥和竖向的招牌把街道分成几段。","近处路面还缺少补丁、井边沉降和积水线的变化。"],
+["剧院巷","Night48/Gorge","巷口与高处的灯箱","从近处冷凝器的管路和金属抱箍看向上方的廊桥。两侧的灯箱错开高度，让道路上方还能留出一段远景。","切换实拍查看新增灯箱对街谷宽度的影响。","Night47/Gorge"],
+["翡翠湾","Night48/TideEye","给凤凰留出天窗","前一轮，近桥压住了凤凰。调整桥高和位置之后，从玻璃通廊往上仍能看到双翼和圆环。画面里的人流和飞行器随采集时间变化。","点击下方按钮切回移桥前的同机位。","Night46/TideEye"],
+["桥中人","Night48/ArcadeGlass","穿过翡翠湾的通廊","头顶是灯槽，脚下有梁和层板。透过两道玻璃可以看到这一班经过的三名行人。","桥内单独计算了行走范围，两条通廊的路人尚未接入可供玩家通行的完整楼层。"],
+["晴港白昼","Day48/PalmLine","从罗盘往港口走","人行道的中心线从罗盘穿过。沿着它向前看，可以依次读到等车区、弯轨、斜桥与塔群的距离。","和演示开头对照时，留意近景人物的肩部和手部，动作仍偏僵。"],
+["晴港入夜","Night48/PalmLine","路边的暖色竖牌","对街音响店的立面夹在橱窗与高架之间，增加星核竖牌，把远处的暖光向上延伸一段。","不同时间路人位置也有变化。对照时可以看背景中高架和商铺之间的距离。","Night47/PalmLine"],
+["步道近看","Day48/ChartWalk","航海图上的一枚刻度","蓝色嵌面、金属指针、刻度和指向港湾的地面线构成一套导视。沿街的格栅与路缘在近距离提供尺寸参照。","铺装颜色较为统一。人流磨出的光泽和边缘的污迹还可以增加。"],
+["路缘细节","Day48/QuayMetal","路缘的检修件","雨水槽在石板和车行道之间延伸。近看可以检查两个投口、压边、转轴、脚座和金属表面的分色。","使用痕迹还比较少。路沿和回收桶可以有更多水渍和局部擦痕。"],
+["转弯处","Night48/SkyBraid","轨道掠过街角","从高处能看到沿弯道分段的灯轨、外侧护栏和下方的人行道，远处还有第二座横桥。","灯光和车身的反差仍然偏大。"],
+["天际线近景","Night48/BlueHour","楼顶之间的第二层街道","屋顶的接收盘、钟面、通信塔和广告用不同的尺度分布。对照右上方的塔群，可以看到原来融在雾里的窗户。","前后两次实拍的动态屏幕内容不同，重点看楼体的暗面和轮廓。","Night47/BlueHour"],
+["垂直落差","Night48/SpindleTop","297 米向下看","画面里较近的塔顶和底部高架相差数百米。冷蓝的下层和靠近交通线的暖色光雾各自保留一段明暗过渡。","塔楼外侧还可以增加局部的检修设施与标线。","Night47/SpindleTop"],
+["天际线","Night48/FlightPath","飞过办公塔群","近处的幕墙和背后的楼群叠在一起。不同颜色的窗灯按楼层成组，楼顶的天线与设备是实体几何。","飞行器和灯牌会动，两个版本的实拍时间没有同步。","Night47/FlightPath"],
+["沿岸","Night48/Panorama","从码头回望两岸","月光落在水面上。沿右岸的广告、酒店和天线往远处看，比较不同建筑群的亮度和轮廓。","这个角度的变化比高空小。远处的塔尖还偏密，天际线可以有更清楚的起伏。","Night47/Panorama"],
+["远岸","Night48/Cascade","雾层后的城区","从五百米上方看过两岸。远楼的发光面选在原有立面上，低处保留港湾的雾，塔顶之间增加随风变化的局部光雾。","远处楼群的轮廓更易辨认。中上方仍有一段深色横边，部分远塔也使用了相同的屋顶。","Night47/Cascade"],
+["夜间商街","Night48/SilkDive","两边屏幕之间","近处弧形广告屏占据街角，沿墙伸出的导视比它小一层。顺着横廊看向远处，能看到另一批亮度较低的街招。","同一街口的广告仍有亮度接近、相互争夺视线的情况。"],
+["塔间","Night48/SailCourt","从双帆之间望向东岸","从街面升到桥面上方，近处看分段金属肋，远处看塔楼从两片帆之间露出来。","这里是观景机位。高处横廊尚未接入玩家步行路线。"],
+["隔街橱窗","Night48/RillFace","从高处看进工作室","艺廊、工作室、沿街商铺占据不同高度。放大观察玻璃后的室内深度和靠近窗框的影子。","多数高层内景只承担视差与照明效果，玩家不能逐层进入。"],
+["屋顶电台","Night48/Armillary","南方电台的接收盘","接收盘、桁架和塔顶灯光构成另一组轮廓。下方屏幕的尺度可以和旁边的办公室窗格对照。","这一处与商业街使用相同的广告品牌，远景仍能看到部分重复素材。"],
+["望向环星","Night48/SixRings","高架另一侧的行星","转到天桥的另一侧，行星从塔群之间露出。橙色的环带、密集的小窗和下方的交通灯轨提供了三种尺度。","航线运行中不同高度有不同遮挡。可以在游戏里从低处升到塔尖再回看。"],
+["海燕飞行","Play48/PetrelBank","从驾驶中的海燕看港区","独立版飞行测试里的转弯。近处的机翼与后方的塔顶错开，能看见双帆、水母投影和远岸的灯火。","这是保留游戏操作提示的飞行画面。近距离掠过楼面时，窗框、屋顶设备和发光带的重复仍然明显。"],
+["驾驶","Play48/Driving","从驾驶座出发","独立版的车后视角。上方的南街实录包含步行上车、过路口、驾驶舱和制动。","影片由固定步长的脚本输入录制，实际游戏帧率另测。"]];
+const $=id=>document.getElementById(id);
+const clip=$('clip');
+const route=$('route');
+const films={PalmLine:['PalmWalk48',0],Arrival:['SouthDrive48',1.6],HighBank:['SouthDrive48',4.1],HardRain:['SouthDrive48',7.1],RainPrism:['SouthDrive48',0]};
+const film=()=>films[views[index][1].split('/')[1]];
+function motion(playing){
+ route.pause();clip.pause();
+ $('motion').setAttribute('aria-pressed',String(playing));
+ $('motion').textContent=playing?'返回实拍':'播放实录';
+ $('live').hidden=!playing;
+ $('link').hidden=playing;
+ const data=film();
+ if(!data)return;
+ $('full').textContent=playing?'影片 ↗':'原图 ↗';
+ $('full').href=playing?data[0]+'.mp4':views[index][1]+'.webp';
+ if(playing){
+    const day=data[0]==='PalmWalk48';
+    $('b').textContent=day?'48　/　晴港日间步行':'48　/　南街夜间驾驶';
+    $('why').textContent='两段实录按相似动作选取起点。人物、布局、时间和运镜各自独立。';
+    if(route.getAttribute('src')!==data[0]+'.mp4')route.src=data[0]+'.mp4';
+    route.currentTime=data[1];
+    route.play().catch(()=>{});
+    if(ref&&views[index][3]>=0){seek();clip.play().catch(()=>{})}
+ }
+}
+$('motion').onclick=()=>{if($('live').hidden)motion(true);else render()};
+route.onended=()=>clip.pause();
+const two=n=>String(n).padStart(2,'0');
+let ref=!!media, index=0, inspecting=!media, slide=0;
+const photo=$('photo');
+function pan(e){
+ const rect=photo.getBoundingClientRect();
+ const xy=e.detail===0 && e.type==='click' ? [50,50] : [(e.clientX-rect.x)*100/rect.width,(e.clientY-rect.y)*100/rect.height];
+ photo.style.setProperty('--position',xy.map(v=>v+'%').join(' '));
+}
+photo.onclick=e=>{
+ pan(e);photo.classList.toggle('zoom');
+ photo.setAttribute('aria-pressed',String(photo.classList.contains('zoom')));
+};
+photo.onpointermove=e=>{if(photo.classList.contains('zoom'))pan(e)};
+function labels(){
+ const rows=inspecting?album:views;
+ const btns=rows.map((row,i)=>{
+   const button=document.createElement('button');
+   button.textContent=row[0];
+   button.onclick=()=>{if(inspecting)slide=i;else index=i;render()};
+   return button;
+ });
+ $('topics').replaceChildren(...btns);
+}
+$('iteration').onclick=()=>{
+ const test=$('iteration').getAttribute('aria-pressed')!=='true';
+ const path=album[slide][test?5:1];
+ $('iteration').setAttribute('aria-pressed',String(test));
+ $('iteration').textContent=test?'返回修正后画面':'查看调整前的实拍';
+ $('detailview').src=$('raw').href=path+'.webp';
+ $('sub').textContent=test?'TEST　/　UE 5.8　·　第 '+path.match(/\d+/)[0]+' 版实拍':'NIGHT　/　UE 5.8　·　1920 × 1080';
+};
+function zoomView(){
+ $('iteration').hidden=!album[slide][5];
+ $('iteration').setAttribute('aria-pressed','false');
+ $('iteration').textContent='查看调整前的实拍';
+ const [nav,path,head,info,note]=album[slide];
+ photo.classList.remove('zoom');
+ photo.setAttribute('aria-pressed','false');
+ $('detailview').src=$('raw').href=path+'.webp';
+ $('detailview').alt=head;
+ $('sub').textContent=(path.startsWith('Day')?'DAY':'NIGHT')+'　/　UE 5.8　·　1920 × 1080';
+ $('bigtitle').textContent=head;
+ $('context').textContent=info;
+ $('limit').textContent=note;
+ $('counter').textContent=two(slide+1)+' / '+two(album.length);
+ $('why').textContent='点画面局部放大，再点恢复。左右方向键换机位。';
+ [...$('topics').children].forEach((el,i)=>{el.setAttribute('aria-pressed',String(i===slide));
+ if(i===slide)el.scrollIntoView({block:'nearest',inline:'nearest'})});
+}
+function seek(){
+ const t=views[index][3];
+ if(ref && t>=0 && clip.readyState>=1) clip.currentTime=t;
+}
+clip.onloadedmetadata=seek;
+function render(){
+ const [title,now,old,t,focus,done,next]=views[index];
+ const video=ref && t>=0, image=ref && t<0;
+ motion(false);
+ $('motion').hidden=!film();
+ $('full').textContent='原图 ↗';
+ $('fail').hidden=true;
+ $('source').hidden=!media;
+ $('inspect').setAttribute('aria-pressed',String(inspecting));
+ $('source').setAttribute('aria-pressed',String(ref&&!inspecting));
+ $('compare').setAttribute('aria-pressed',String(!ref&&!inspecting));
+ $('pair').hidden=$('notes').hidden=inspecting;
+ $('album').hidden=!inspecting;
+ if(inspecting)return zoomView();
+ $('clip').hidden=!video;
+ $('phone').hidden=!image;
+ $('base').hidden=ref;
+ $('left').classList.toggle('tall',image&&(t===-1||t===-5));
+ const src=ref?(video?media[0]:media[-t]):old+'.webp';
+ if(video){
+   if(!clip.hasAttribute('src')) clip.src=src;
+   seek();
+ } else $(image?'phone':'base').src=src;
+ $('original').href=video?src+'#t='+t:src;
+ $('current').src=$('link').href=$('full').href=now+'.webp';
+ const stamp=two(Math.floor(t/60))+':'+(t%60).toFixed(2).padStart(5,'0');
+ $('a').textContent=ref?(video?'所附演示　/　'+stamp:'夜景参考　/　0'+(-t)):'45　/　'+title;
+ $('b').textContent='48　/　'+title+'　·　'+(now.startsWith('Day')?'日景':'夜景');
+ $('why').textContent=ref?(video?'片段已定位到对应时间。左右按主题对照，场景与机位不同。':'左侧为单独提供的夜景参考图，右侧为流明港 Windows 独立版实拍。'):'同名机位的两次独立版实拍。车流、人物和广告未同步。无旧版样本的主题只在参考对照中出现。';
+ $('detail').textContent=focus;
+ $('work').textContent=done;
+ $('gap').textContent=next;
+ const visible=views.map((_,i)=>i).filter(i=>ref||!!views[i][2]);
+ $('counter').textContent=two(visible.indexOf(index)+1)+' / '+two(visible.length);
+ [...$('topics').children].forEach((el,i)=>{
+   el.hidden=!visible.includes(i);
+   el.setAttribute('aria-pressed',String(i===index));
+   if(i===index)el.scrollIntoView({block:'nearest',inline:'nearest'});
+ });
+}
+function move(step){
+ if(inspecting){slide=(slide+step+album.length)%album.length;render();return}
+ do{index=(index+step+views.length)%views.length}while(!ref&&!views[index][2]);
+ render();
+}
+labels();
+for(const el of [clip,$('base'),$('phone')])el.onerror=()=>{if(!el.hidden)$('fail').hidden=false};
+$('prev').onclick=()=>move(-1);
+$('next').onclick=()=>move(1);
+$('inspect').onclick=()=>{inspecting=true;labels();render()};
+$('source').onclick=()=>{ref=true;inspecting=false;labels();render()};
+$('compare').onclick=()=>{ref=false;inspecting=false;labels();if(!views[index][2])index=0;render()};
+document.onkeydown=e=>{
+ if(e.target===clip||e.target===route||e.metaKey||e.altKey||e.ctrlKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
+};
+render();
+</script>
+</html>
+

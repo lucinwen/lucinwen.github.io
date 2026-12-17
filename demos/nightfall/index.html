@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Nightfall · 流明港 | WENXINLU</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1120px,90%);background:#0b1116;color:#f4f2ed;font:16px/1.8 system-ui,sans-serif}
+nav,footer{display:flex;flex-wrap:wrap;gap:1.4em;padding:24px 0;font-size:14px}nav a:first-child{margin-right:auto}
+a,small{color:#97e4d5;text-decoration:none}a:hover{text-decoration:underline}small{letter-spacing:.13em}
+header{padding:6vw 0 2rem}h1,h2{line-height:1.1;letter-spacing:-.045em;margin:.25em 0}h1{font-size:clamp(40px,8vw,100px)}h2{font-size:clamp(30px,4vw,52px)}
+p{color:#c0cbd1;max-width:48em}video,img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+section{padding:64px 0 36px}article,footer{border-top:1px solid #344149}
+article{display:grid;grid-template-columns:1fr 1.2fr;gap:5%;align-items:center;padding:26px 0}
+h3{font-size:22px;margin:0}article p{margin:.6em 0}kbd,code,pre{font:14px/1.7 Consolas,monospace;color:#aff2de;overflow-wrap:anywhere}
+kbd{border:1px solid #47645f;border-radius:4px;padding:1px 5px}pre{background:#131f27;padding:16px;white-space:pre-wrap}
+@media(max-width:720px){article{display:block}img{margin-bottom:18px}nav{gap:12px}section{padding-top:40px}}
+iframe{width:100%;height:600px;border:0;display:block}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:1em 0}
+.actions a,button{border:1px solid #47645f;border-radius:6px;background:transparent;color:#aff2de;padding:9px 15px;font:inherit;cursor:pointer}
+.actions a:hover,button:hover,button:first-child{background:#aff2de;color:#091114;text-decoration:none}
+#mission{background:#131f27;padding:12px 18px;border-left:3px solid #97e4d5}
+#mission p{margin:0}
+#album{display:flex;gap:8px}#album img{width:30%;margin:0}
+#gallery{padding-top:24px}
+</style>
+<nav><a href="../../#/#works">← Works</a><a href="#gallery">交互图集</a><a href="#mission">在线试玩</a><a href="#archive">历次展示</a><a href="#workflow">游戏玩法</a><a href="#method">场景工作流</a><a href="#download">下载</a></nav>
+<main>
+<header><small>INTERACTIVE　/　UE 5.8　/　BUILD 54</small>
+<h1>Project Nightfall</h1>
+<p>流明港 · 赛博朋克开放世界游戏原型。我用 AI 场景工作流和 Unreal Engine 5 搭建这座立体城市，参考《赛博朋克 2077》的街区密度和霓虹夜景。玩家可以步行穿过商廊、开车上街，也可以驾驶飞行器俯瞰整座城市。</p></header>
+<video controls playsinline muted autoplay loop preload="metadata" poster="cover.jpg" src="tour.mp4" aria-label="流明港 48 秒实机演示"></video>
+<div class="actions"><a href="#mission">试玩夜班摄影师 ↓</a><a href="#download">下载 Windows 版</a><a href="tour.mp4" download>保存实机视频 · 23 MB</a></div>
+<section id="gallery"><small>GALLERY　/　40 VIEWS</small><h2>交互图集</h2>
+<p>用左右箭头切换街景、驾驶、飞行与室内视角。带滑杆的画面可以左右拖动对比，点图片可打开原图。</p>
+<div id="mission"><strong>在线试玩 · 夜班摄影师</strong>
+<p id="brief" aria-live="polite">在实机图集中找出三处取景点，按快门收集照片。网页小游戏使用静态画面，自由驾驶和飞行请下载完整游戏。</p>
+<div class="actions"><button id="start">开始任务</button><button id="shoot" hidden>拍摄 · P</button></div><div id="album"></div></div>
+<iframe title="流明港实机图集与画面对比" src="gallery.html?embed"></iframe>
+</section>
+<section id="archive"><small>ARCHIVE　/　06 COLLECTIONS</small><h2>历次实机展示</h2>
+<p>从最早的场景测试到云栖 52 的室内改造，打开原版页面查看地图、驾驶轨迹、影片和同机位对比。</p>
+<div class="actions"><a href="archive/index.html">城市地图与图集 ↗</a><a href="archive/drive.html">驾驶回放与路线 ↗</a><a href="archive/streets.html">街区与天际线 ↗</a><a href="archive/upgrade.html">月冠夜游 ↗</a><a href="archive/home.html">云栖 52 室内巡览 ↗</a><a href="archive/proof.html">早期开发实录 ↗</a></div></section><section id="workflow"><small>01　/　NIGHT DESK</small><h2>游戏玩法</h2>
+<p>以下操作在 Windows 游戏中完成。运行 <code>Play-Light.cmd</code> 进入 1080p 窗口，或用 <code>Play-Pearl.cmd</code> 以 1440p 启动。靠近白车按 E 驾驶，步行时按 Q 登机，空格上升、Ctrl 下降，V 切换座舱视角。</p>
+<article><img src="ArcadeGlass.jpg" alt="南街商廊的夜景"><div><h3>01　街口取景</h3>
+<p>步行时按 <kbd>N</kbd> 接下摄影任务。把南街商廊的全息招牌放进画面，按 <kbd>P</kbd> 拍摄。</p><p>检查任务进度，确认第一张照片已登记。</p></div></article>
+<article><img src="JadeFire.jpg" alt="从翡翠湾廊桥眺望火鸟" loading="lazy"><div><h3>02　从廊桥看火鸟</h3>
+<p>按 <kbd>K</kbd> 到街边入口，按 <kbd>E</kbd> 乘电梯。走到廊桥中央的观景窗，朝东看，必要时按 <kbd>V</kbd> 切到第一人称，再按 <kbd>P</kbd>。</p><p>第二张照片应拍到窗外的火鸟，窗框没有挡住主体。</p></div></article>
+<article><img src="AerieWindowL.jpg" alt="高层住宅的转角窗" loading="lazy"><div><h3>03　回家交片</h3>
+<p>按 <kbd>I</kbd> 到住宅入口，再按 <kbd>E</kbd> 上楼。走向下沉客厅，用第一人称对准窗外的水母，按 <kbd>P</kbd>。长按 <kbd>O</kbd> 查看联络表。</p>
+<p>核对招牌、火鸟和水母三张照片。重启后任务进度会重置，原图保留在 <code>Builds/Windows/Nightfall/Saved/Photographs/NightDesk_*</code>。</p></div></article>
+</section>
+<section id="method"><small>02　/　BUILD &amp; VERIFY</small><h2>AI 场景工作流与引擎验证</h2><p>城市要经得起三种视角的检查。步行时看门口和室内能否衔接，驾驶时看街道与路口，飞行时看建筑群的层次与天际线。下方保留场景生成后的资产检查和打包步骤。</p>
+<p>UE 5.8 在运行时生成可游玩的城区。以下命令取自 Build 54 的复现记录，在项目根目录用 PowerShell 7 依次运行。先关闭游戏和编辑器，准备 Python 3.12、NumPy、Pillow 和 FFmpeg。</p>
+<article><div><h3>01　编译与核对资产</h3><pre>&amp; ./Tools/Build.ps1
+python -B Tools/activate.py --check</pre></div>
+<p>输入为 C++ 源码、已提交的 UE 资产、几何数据包和当前清单。编译生成编辑器模块，再核对原生网格和清单。两条命令都应成功退出，若网格不匹配就先停止打包。</p></article>
+<article><div><h3>02　打包并启动</h3><pre>&amp; ./Tools/Package.ps1
+./Play-Pearl.cmd --verify</pre></div>
+<p>用核对过的资产生成 <code>Builds/Windows/Nightfall.exe</code>。第二条命令以 1440p 离屏运行测试。检查退出码为 0，并核对本轮 <code>Records/Pearl54-Launch.log</code>，确认测试完成且没有致命错误。</p></article>
+<article><img src="JadeDoor.jpg" alt="调整灯光和桌椅后的廊桥入口" loading="lazy"><div><h3>03　复查廊桥入口</h3>
+<p>初次复拍发现门楣过亮，餐厅桌椅还穿进了门框。把旧灯侧移 1.83 米并限制镜面高光，再将桌椅和碰撞体一起向西移 1 米。</p>
+<p>对照调整前后的 JadeDoor 机位，检查门楣细节和桌椅边界。运行 <code>./Play-Light.cmd</code>，从廊桥两侧分别乘梯，确认能通过门口、走到窗前并完成三张照片的回看。</p></div></article>
+</section>
+<section id="download"><small>DOWNLOADS　/　WINDOWS &amp; WEB</small><h2>带走流明港</h2>
+<p>完整游戏请解压到同一目录，运行 Play-Light.cmd。网页素材包包含封面、实机短片和独立播放页，可离线打开 index.html。</p>
+<div class="actions"><a href="https://github.com/lucinwen/lucinwen.github.io/releases/download/nightfall-v2026.12/Nightfall-Windows.zip">Windows 游戏 · 1.58 GB</a><a href="https://github.com/lucinwen/lucinwen.github.io/releases/download/nightfall-v2026.12/Nightfall-Web.zip">网页素材包 · 89 MB</a><a href="gallery.html" target="_blank" rel="noopener">独立图集 ↗</a></div>
+</section></main>
+<footer><a href="../../#/#works">← 返回 Works</a><a href="#">回到顶部 ↑</a></footer>
+<script>
+const gallery=document.querySelector('iframe')
+const start=document.querySelector('#start'), shoot=document.querySelector('#shoot')
+const brief=document.querySelector('#brief'), album=document.querySelector('#album')
+const tasks=[['南街入口','找到雨后的南街入口，右侧停着一辆白车。'],['东窗','登上廊桥，找到朝向火鸟的东窗。'],['转角窗','回到住宅，从客厅转角窗望向港口。']]
+let step=0
+function promptShot(){brief.textContent=(step+1)+' / 3　'+tasks[step][1]}
+start.onclick=()=>{
+  step=0;album.replaceChildren();start.textContent='重新开始';shoot.hidden=false;promptShot()
+  document.querySelector('#mission').scrollIntoView()
+}
+shoot.onclick=()=>{
+  const doc=gallery.contentDocument
+  const selected=doc.querySelector('#list [aria-pressed=true]')
+  const photo=doc.querySelector('#image')
+  if(!selected||!photo.complete||!photo.naturalWidth)return
+  if(!selected.textContent.endsWith(tasks[step][0])||!doc.querySelector('#tag').hidden){
+    brief.textContent='换个机位，使用新版画面再拍。'+tasks[step][1];return
+  }
+  const print=new Image();print.src=photo.src;print.alt=tasks[step][0];album.append(print)
+  if(++step===tasks.length){shoot.hidden=true;brief.textContent='3 / 3　委托完成。南街、廊桥与住宅，三张照片已收齐。'}
+  else promptShot()
+}
+function shutter(e){if(e.code==='KeyP'&&!e.repeat&&!shoot.hidden)shoot.click()}
+document.addEventListener('keydown',shutter)
+function connect(){
+  const doc=gallery.contentDocument
+  if(!doc.body)return
+  new ResizeObserver(()=>gallery.style.height=Math.ceil(doc.body.getBoundingClientRect().height+2)+'px').observe(doc.body)
+  doc.addEventListener('keydown',shutter)
+}
+gallery.onload=connect
+if(gallery.contentDocument.readyState==='complete')connect()
+const film=document.querySelector('video')
+new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)film.pause()}).observe(film)
+</script>
+</html>
+

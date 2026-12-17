@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumen Reach • Nightfall in Unreal Engine 5</title>
+<style>
+:root{color-scheme:dark;--ink:#0a1116;--paper:#f3efe7;--mist:#acbec6;--mint:#85e3c4;--line:#2b3b42;--amber:#ffb684}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:var(--ink);color:var(--paper);margin:0 auto;font:16px/1.6 "Segoe UI",system-ui,sans-serif}a{color:inherit;text-decoration:none}a:hover{color:var(--mint)}
+main,nav,footer{max-width:1660px;margin:auto;padding:0 5vw}
+nav,footer{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+nav{min-height:76px;border-bottom:1px solid var(--line)}.links{display:flex;gap:24px;flex-wrap:wrap;font-weight:500;font-size:.91rem}
+.brand,.index,.detail-note,small,footer,#count{font:600 12px/1.5 "Cascadia Mono",Consolas,monospace;letter-spacing:.125em;text-transform:uppercase;color:var(--mint)}
+.brand{display:inline-flex;align-items:center;gap:13px;color:var(--paper)}svg{height:36px;width:36px}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:7vh 0 4vh}.intro div{flex:none}.intro p{max-width:26em;margin:0 0 .2rem;color:var(--mist);font-size:1.05rem}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.08;font-weight:500;letter-spacing:-.055em}h1{font-size:clamp(3.5rem,7.32vw,8.5rem)}h2{font-size:clamp(2.05rem,3.5vw,4rem)}.index{display:block;margin-bottom:12px}.detail-note{display:flex;justify-content:space-between;gap:10px;margin-top:14px;color:var(--mist);flex-wrap:wrap}
+video{display:block;width:100%;max-height:82vh;aspect-ratio:16/9;background:#000}section{margin-top:8vh;padding-top:3vh;border-top:1px solid var(--line)}
+.reels{display:flex;align-items:baseline;gap:16px 26px;flex-wrap:wrap;margin:10px auto 19px}
+.reels button{font-weight:500;line-height:2.3;color:var(--mist);font-size:15px;border-bottom:2px solid transparent}
+.reels button[aria-pressed=true]{color:var(--mint);border-color:currentColor}
+.reels button:hover{color:var(--paper)}
+h2{letter-spacing:-.02em}.links{gap:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 25px;margin-top:34px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}.frame{display:block;text-align:left;align-self:start}.frame:first-child:nth-last-child(odd){grid-column:1/-1}
+.image{display:block;position:relative;overflow:hidden;background:#111e26;aspect-ratio:16/9}.image img{display:block;width:100%;height:auto;transition:transform .35s ease}.image i{position:absolute;font:400 24px/42px system-ui;width:42px;text-align:center;right:14px;bottom:14px;background:#050c12b0;color:white;opacity:0;transition:opacity .22s}
+.frame:hover i,.frame:focus-visible i{opacity:1}.frame:hover img{transform:scale(1.017)}
+.frame strong{display:block;margin-top:12px;font-size:1.27rem;letter-spacing:-.02em;font-weight:600}.detail{display:block;font-size:.96rem;color:var(--mist)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:6px}footer{margin-top:90px;padding-top:25px;padding-bottom:38px;border-top:1px solid var(--line)}
+dialog{padding:0;border:0;background:#060a0d;width:100vw;height:100dvh;max-width:none;max-height:none;color:var(--paper)}dialog::backdrop{background:#060a0d}
+.stage{display:flex;flex-direction:column;height:100%}.tools,.caption{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 3vw}.tools button{font-size:1.04rem;padding:.22rem .6rem}.tools button:hover,.caption a{color:var(--mint)}
+#photo{display:block;flex:1;min-height:0;width:100%;object-fit:contain}.caption{padding-bottom:25px}.caption h3{font-weight:500}.caption a{flex:none;font-size:.91rem}
+@media(max-width:780px){nav{padding-block:16px}.links{gap:12px}.intro{display:block}.intro p{margin-top:1.2em}.grid{grid-template-columns:1fr;gap:30px}.tools{gap:5px}.caption{align-items:start}.detail{font-size:.91rem}.intro{padding-top:5vh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.image img{transition:none}.frame:hover img{transform:none}}
+.pair{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b151b}
+.pair img,.pair input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#older{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.pair input{appearance:none;background:none;cursor:ew-resize;opacity:0}
+.pair:focus-within{outline:2px solid var(--mint);outline-offset:5px}
+.pair .tag{position:absolute;top:14px;left:14px;background:#050c12cf;padding:5px 12px;font-size:14px}
+.pair .right{left:auto;right:14px;color:var(--mint)}
+.seam{position:absolute;top:0;height:100%;left:var(--split);width:2px;background:var(--paper);box-shadow:0 0 7px #000b}
+.seam:after{content:'↔';position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);color:var(--ink);background:var(--paper);font-size:22px;line-height:42px;width:42px;text-align:center;border-radius:50%}
+details{margin:24px 0;color:var(--mist);max-width:65em}summary{color:var(--mint);cursor:pointer}details p{margin-top:8px}kbd{display:inline-block;font:600 .91rem Consolas,monospace;color:var(--paper);padding:0 .37em;border:1px solid #52646b;border-radius:4px}
+</style>
+</head>
+<body><a style="display:block;padding:12px;color:#97e4d5;font:14px system-ui" href="../index.html#archive">← Project Nightfall · 返回作品</a>
+<nav id="top"><a class="brand" href="#top"><svg viewBox="0 0 40 40" role="img" aria-label="Tide Eye emblem">
+<g fill="none" stroke="#85e3c4" stroke-width="1.6"><circle cx="20" cy="20" r="16" stroke-dasharray="22.4 2.74"/><circle cx="20" cy="20" r="12"/><path d="M0 20h9m22 0h9M20 0v9m0 22v9"/></g></svg>Project Nightfall</a><div class="links"><a href="#part05">出行</a> <a href="#part07">迭代</a> </div></nav>
+<main><div class="intro"><div><small>Unreal Engine 5.8 &nbsp; / &nbsp; 城市探索版</small><h1>Lumen Reach</h1></div>
+<p>从南拱廊沿街走到晴港，换乘海燕飞越海湾。下方 16 张照片均来自虚幻引擎实机，包括开发过程中的对照画面。</p></div>
+<div class="reels"><button type="button" aria-pressed="true" data-reel="Petrel.mp4" data-cover="Flight/PetrelBank.webp">晴港试飞</button></div><video id="screen" controls playsinline preload="none"></video>
+<div class="detail-note"><span>UE5 实录 &nbsp; / &nbsp; 固定时间步长 30 帧每秒</span><span>点开照片查看原始 PNG，使用 ← → 键切换</span></div>
+<details><summary>进入游戏后怎么走</summary>
+<p>南拱廊出生点旁就是白色轿车。靠近按 <kbd>E</kbd> 上车，用 <kbd>WASD</kbd> 行驶，<kbd>V</kbd> 切到驾驶位。停车后按 <kbd>E</kbd> 下车。</p>
+<p>步行时按 <kbd>J</kbd> 直达晴港白天的棕榈道。按 <kbd>Q</kbd> 进入海燕，按住 <kbd>Space</kbd> 垂直上升，越过楼顶再按 <kbd>W</kbd> 前进。<kbd>Ctrl</kbd> 下降，<kbd>B</kbd> 刹停，<kbd>E</kbd> 原路返航。着陆后再按一次 <kbd>E</kbd> 离舱。</p>
+<p>按 <kbd>M</kbd> 打开地图，用左右方向键切换目的地，按 <kbd>M</kbd> 收起地图。用 <kbd>T</kbd> 切换天光，<kbd>G</kbd> 切换阵雨。行车实录采用封闭路线，正常游玩时有其他车辆通行。</p></details>
+<section id="part05"><header><span class="index">05 / 出行</span><h2>驾车、乘轨道和升降梯</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="0">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="追车" src="Final/Driving.webp"><i>↗</i></span>
+             <strong>追车</strong><span class="detail">按 E 进入出生点旁的车。</span></button></div></section>
+<section id="part07"><header><span class="index">07 / 迭代</span><h2>开发过程中的原始帧</h2></header>
+        <div class="grid"><button class="frame" type="button" data-shot="1">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="第一次运行" src="Progress/FirstLight.webp"><i>↗</i></span>
+             <strong>第一次运行</strong><span class="detail">角色和车身陷在暗部。</span></button><button class="frame" type="button" data-shot="2">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="调整曝光" src="Progress/AfterRain.webp"><i>↗</i></span>
+             <strong>调整曝光</strong><span class="detail">找回轮廓和车身底色。</span></button><button class="frame" type="button" data-shot="3">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="反射测试" src="Progress/Reflections.webp"><i>↗</i></span>
+             <strong>反射测试</strong><span class="detail">首轮硬件光追效果。</span></button><button class="frame" type="button" data-shot="4">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="早期海岸" src="Progress/BareHarbor.webp"><i>↗</i></span>
+             <strong>早期海岸</strong><span class="detail">H2 和盐厂建成以前的水岸。</span></button><button class="frame" type="button" data-shot="5">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="轨道测试" src="Progress/BlackTrack.webp"><i>↗</i></span>
+             <strong>轨道测试</strong><span class="detail">爬坡时导轨消失的旧版本。</span></button><button class="frame" type="button" data-shot="6">
+             <span class="image"><img loading="lazy" width="1600" height="900" alt="露台测试" src="Progress/BareDeck.webp"><i>↗</i></span>
+             <strong>露台测试</strong><span class="detail">家具、花池和访客加入之前。</span></button><button class="frame" type="button" data-shot="7">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="城边街道" src="Progress/Underpass.webp"><i>↗</i></span>
+             <strong>城边街道</strong><span class="detail">影院落成前的重复店面。</span></button><button class="frame" type="button" data-shot="8">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="夜航测试" src="Progress/DimPad.webp"><i>↗</i></span>
+             <strong>夜航测试</strong><span class="detail">补光前，飞行器机鼻和舱盖在暗部连成一片。</span></button><button class="frame" type="button" data-shot="9">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="远景测试" src="Progress/Washout.webp"><i>↗</i></span>
+             <strong>远景测试</strong><span class="detail">减少白昼雾层之前的市中心。</span></button><button class="frame" type="button" data-shot="10">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="灯河初版" src="Progress/BeforeCarp.webp"><i>↗</i></span>
+             <strong>灯河初版</strong><span class="detail">植树、架起锦鲤和茶棚之前的沿河步道。</span></button><button class="frame" type="button" data-shot="11">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="拓宽之前" src="Progress/BeforeSunport.webp"><i>↗</i></span>
+             <strong>拓宽之前</strong><span class="detail">日照下的旧街道。</span></button><button class="frame" type="button" data-shot="12">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="晴港初版" src="Progress/FirstPalm.webp"><i>↗</i></span>
+             <strong>晴港初版</strong><span class="detail">指路牌挡住街道中轴，行人的衣装也很接近。</span></button><button class="frame" type="button" data-shot="13">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="晴港夜景" src="Progress/UnlitWalk.webp"><i>↗</i></span>
+             <strong>晴港夜景</strong><span class="detail">加装步道灯和补充沿街生活细节之前。</span></button><button class="frame" type="button" data-shot="14">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="起飞视角" src="Progress/BeforeLift.webp"><i>↗</i></span>
+             <strong>起飞视角</strong><span class="detail">增加空中阅览室前的酒店外墙。</span></button><button class="frame" type="button" data-shot="15">
+             <span class="image"><img loading="lazy" width="1920" height="1080" alt="早期装置" src="Progress/OldFlightLine.webp"><i>↗</i></span>
+             <strong>早期装置</strong><span class="detail">金鸟被轨道挡住。</span></button></div></section>
+</main>
+<footer><span>Nightfall &nbsp; / &nbsp; Lumen Reach</span><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="viewer" aria-labelledby="title"><div class="stage">
+<div class="tools"><span id="count"></span><div><button id="prev" type="button" aria-label="Previous frame">←</button><button id="next" type="button" aria-label="Next frame">→</button><button id="close" type="button">关闭 ×</button></div></div>
+<img id="photo" alt=""><div class="caption"><div><h3 id="title"></h3><p class="detail" id="caption"></p></div><a id="source" target="_blank" rel="noopener">打开原图 ↗</a></div></div></dialog>
+<script>
+const frames=[{"src": "Final/Driving.webp", "name": "追车", "caption": "按 E 进入出生点旁的车。", "width": 1920, "height": 1080}, {"src": "Progress/FirstLight.webp", "name": "第一次运行", "caption": "角色和车身陷在暗部。", "width": 1600, "height": 900}, {"src": "Progress/AfterRain.webp", "name": "调整曝光", "caption": "找回轮廓和车身底色。", "width": 1600, "height": 900}, {"src": "Progress/Reflections.webp", "name": "反射测试", "caption": "首轮硬件光追效果。", "width": 1600, "height": 900}, {"src": "Progress/BareHarbor.webp", "name": "早期海岸", "caption": "H2 和盐厂建成以前的水岸。", "width": 1600, "height": 900}, {"src": "Progress/BlackTrack.webp", "name": "轨道测试", "caption": "爬坡时导轨消失的旧版本。", "width": 1600, "height": 900}, {"src": "Progress/BareDeck.webp", "name": "露台测试", "caption": "家具、花池和访客加入之前。", "width": 1600, "height": 900}, {"src": "Progress/Underpass.webp", "name": "城边街道", "caption": "影院落成前的重复店面。", "width": 1920, "height": 1080}, {"src": "Progress/DimPad.webp", "name": "夜航测试", "caption": "补光前，飞行器机鼻和舱盖在暗部连成一片。", "width": 1920, "height": 1080}, {"src": "Progress/Washout.webp", "name": "远景测试", "caption": "减少白昼雾层之前的市中心。", "width": 1920, "height": 1080}, {"src": "Progress/BeforeCarp.webp", "name": "灯河初版", "caption": "植树、架起锦鲤和茶棚之前的沿河步道。", "width": 1920, "height": 1080}, {"src": "Progress/BeforeSunport.webp", "name": "拓宽之前", "caption": "日照下的旧街道。", "width": 1920, "height": 1080}, {"src": "Progress/FirstPalm.webp", "name": "晴港初版", "caption": "指路牌挡住街道中轴，行人的衣装也很接近。", "width": 1920, "height": 1080}, {"src": "Progress/UnlitWalk.webp", "name": "晴港夜景", "caption": "加装步道灯和补充沿街生活细节之前。", "width": 1920, "height": 1080}, {"src": "Progress/BeforeLift.webp", "name": "起飞视角", "caption": "增加空中阅览室前的酒店外墙。", "width": 1920, "height": 1080}, {"src": "Progress/OldFlightLine.webp", "name": "早期装置", "caption": "金鸟被轨道挡住。", "width": 1920, "height": 1080}];
+const reels=Array.from(document.querySelectorAll('[data-reel]')), screenEl=document.getElementById('screen');
+function choose(btn,play){
+  reels.forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));
+  screenEl.pause();
+  screenEl.src=btn.dataset.reel;
+  screenEl.poster=btn.dataset.cover;
+  if(play)screenEl.play().catch(()=>{});
+}
+if(reels.length)choose(reels[0],false);
+reels.forEach(x=>x.onclick=()=>choose(x,true));
+const el=k=>document.getElementById(k),viewer=el("viewer");
+const pairs=Array.from(document.querySelectorAll('[data-before]'));
+if(pairs.length){
+  const split=el('split'), update=()=>split.parentElement.style.setProperty('--split',split.value+'%');
+  split.oninput=update;
+  function setPair(btn){
+    for(const b of pairs)b.setAttribute('aria-pressed',b===btn?'true':'false');
+    el('past').href=el('older').src=btn.dataset.before;
+    el('now').href=el('newer').src=btn.dataset.after;
+    el('why').textContent=btn.dataset.note;
+    if(Number(split.value)<5 || Number(split.value)>95)split.value=42;
+    update();
+  }
+  for(const b of pairs)b.onclick=()=>setPair(b);
+  setPair(pairs[0]);
+}
+let position=0;
+function show(index){
+  position=(index+frames.length)%frames.length;
+  const f=frames[position];
+  el('photo').src=f.src;el('photo').alt=f.name;
+  el('count').textContent=String(position+1).padStart(2,"0")+" / "+frames.length+"   ·   "+f.width+" × "+f.height;
+  el('source').href=f.src;el('title').textContent=f.name;el('caption').textContent=f.caption;
+  if(!viewer.open) {document.querySelector('video')?.pause();viewer.showModal();document.body.style.overflow="hidden";}
+}
+document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>show(Number(b.dataset.shot)));
+el('prev').onclick=()=>show(position-1);el('next').onclick=()=>show(position+1);
+el('close').onclick=()=>viewer.close();viewer.onclose=()=>document.body.style.overflow="";
+viewer.onkeydown=e=>{if(e.key==='ArrowRight')show(position+1);if(e.key==='ArrowLeft')show(position-1);};
+</script>
+</body>
+</html>
